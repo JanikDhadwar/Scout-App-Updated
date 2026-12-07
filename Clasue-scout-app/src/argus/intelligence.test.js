@@ -63,6 +63,17 @@ test('presentation snapshots omit identities, photos and notes by default and ne
 test('starter copies are independent, season-neutral and do not overwrite template IDs',()=>{
  for(const template of starterTemplates){const first=copyStarterTemplate(template,'w'),second=copyStarterTemplate(template,'w');assert.notEqual(first.id,second.id);assert.ok(first.questions.every((q,i)=>q.id!==template.questions[i].id&&q.id!==second.questions[i].id));first.questions[0].text='Changed';assert.notEqual(template.questions[0].text,'Changed');assert.equal(first.guidance_mode,'guided');}
 });
+test('conditional starter copies point visibility rules to their own copied parent question',()=>{
+ const template={id:'conditional',version:1,kind:'match',title:'Conditional',guidance_mode:'guided',questions:[
+  {id:'parent',type:'select',text:'Parent',options:['Yes','No']},
+  {id:'child',type:'text',text:'Child',visibility:{mode:'all',rules:[{questionId:'parent',operator:'equals',value:'Yes'}]}}
+ ]};
+ const source=structuredClone(template),first=copyStarterTemplate(template,'w'),second=copyStarterTemplate(template,'w');
+ assert.equal(first.questions[1].visibility.rules[0].questionId,first.questions[0].id);
+ assert.equal(second.questions[1].visibility.rules[0].questionId,second.questions[0].id);
+ assert.notEqual(first.questions[0].id,second.questions[0].id);
+ assert.deepEqual(template,source);
+});
 test('guided feedback uses known answers and review respects zero and explicit comparisons',()=>{
  const scenario=trainingScenarios[0];assert.ok(trainingFeedback(scenario,{}).every(row=>!row.answered));assert.ok(trainingFeedback(scenario,Object.fromEntries(scenario.questions.map(q=>[q.id,q.answer]))).every(row=>row.correct));
  const qs=[{id:'a',type:'number',text:'Attempts'},{id:'b',type:'number',text:'Successes',review_greater_than:'a'}];assert.equal(reviewAnswers(qs,{a:0,b:0}).length,0);assert.match(reviewAnswers(qs,{a:1,b:2})[0],/exceeds/);

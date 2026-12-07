@@ -18,5 +18,8 @@ export const starterTemplates=[
   {id:'notes',text:'Other useful observations (optional)',type:'text',hint:'Record what happened, when, and its effect. Avoid unsupported opinions.'}]}
 ];
 export function copyStarterTemplate(template, workspaceId) {
- return {id:crypto.randomUUID(),team_id:workspaceId,kind:template.kind,title:template.title,guidance_mode:template.guidance_mode,template_origin:{id:template.id,version:template.version},allow_team_select:true,questions:template.questions.map(question=>({...structuredClone(question),id:crypto.randomUUID()}))};
+ const questions=template.questions.map(question=>({...structuredClone(question),id:crypto.randomUUID()}));
+ const questionIds=new Map(template.questions.map((question,index)=>[question.id,questions[index].id]));
+ for(const question of questions)question.visibility?.rules?.forEach(rule=>{if(questionIds.has(rule.questionId))rule.questionId=questionIds.get(rule.questionId);});
+ return {id:crypto.randomUUID(),team_id:workspaceId,kind:template.kind,title:template.title,guidance_mode:template.guidance_mode,template_origin:{id:template.id,version:template.version},allow_team_select:true,questions};
 }
