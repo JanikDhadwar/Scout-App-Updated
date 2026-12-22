@@ -14,6 +14,8 @@ Keys do not belong in any Git repository, including the private one, because its
 
 ## Switch over
 
+This needs the Debian installation from `scripts/install-debian.sh`. It does not apply to `scripts/self-host.mjs`, which has no automatic updates.
+
 1. Set up [remote access](server-monitor.md), so you can reach the server from your computer.
 2. On the server, as the user who runs Argus:
 

@@ -33,13 +33,29 @@ const widths=[1440,1280,1024,768,390,360];
 try {
  await check('public welcome, account entry and offline public reload',async()=>{
   await page.goto(baseURL,{waitUntil:'networkidle'});
-  await page.getByRole('heading',{name:'Scout every match. Make every decision count.',exact:true}).waitFor();
+  await page.getByRole('heading',{name:'Practice scouting a match',exact:true}).waitFor();
   assert.equal(await page.getByLabel('Username',{exact:true}).count(),0);
-  await page.getByRole('heading',{name:'Built by Hephaestus',exact:true}).waitFor();
-  for(const label of ['Match scouting','Compare and choose','Pit display','Event workspace']){await page.getByRole('button',{name:label,exact:true}).click();await page.waitForFunction(()=>{const image=document.querySelector('#product-preview img');return image?.complete&&image.naturalWidth>0;});}
-  await page.getByRole('button',{name:'Compare and choose',exact:true}).click();await page.getByText('Read the sample comparison data',{exact:true}).click();await page.getByRole('region',{name:'Sample comparison data',exact:true}).waitFor();
+  await page.setViewportSize({width:360,height:680});
+  for(const key of ['task0','start','count','save','task2','data','results','task3','schedule','access']){
+    const control=page.locator('[data-guest="'+key+'"]');
+    await control.waitFor();
+    await page.waitForFunction(k=>document.activeElement.dataset.guest===k||(["results","schedule","access"].includes(k)&&document.activeElement.matches("[data-next]")&&!!document.querySelector(".guided [data-guest="+k+"]")),key);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await page.keyboard.press('Enter');
+  }
+  await page.getByText(/Tour complete/).waitFor();
+  await page.reload();await page.locator('.guest').waitFor();
+  assert.equal(await page.locator('.guided').count(),0);
+  const button=name=>page.getByRole('button',{name,exact:true});
+  for(const label of ['Help','Replay tour','Find my match','Back','Skip'])await button(label).click();
+  for(const label of ['Scout a match','Compare teams','Open pit display','Find my match']){
+    await button(label).click();
+    await page.locator('#product-preview summary').last().click();
+    await page.waitForFunction(()=>{const image=document.querySelector('#product-preview img');return image?.complete&&image.naturalWidth>0;});
+  }
+  await page.getByRole('button',{name:'Compare teams',exact:true}).click();await page.getByText('Read the sample comparison data',{exact:true}).click();await page.getByRole('region',{name:'Sample comparison data',exact:true}).waitFor();
   for(const width of widths){await page.setViewportSize({width,height:1000});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(artifacts,`welcome-${width}.png`),fullPage:true});}
-  await page.getByRole('link',{name:'Start now',exact:true}).first().click();
+  await page.getByRole('link',{name:'Create account',exact:true}).first().click();
   await page.getByRole('heading',{name:'Create an account',exact:true}).waitFor();
   await page.getByRole('link',{name:'About Argus',exact:true}).click();
   await page.getByRole('link',{name:'Log in',exact:true}).first().click();

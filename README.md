@@ -2,6 +2,30 @@
 
 **Argus** is an FRC scouting workspace developed by Team 6390 (Hephaestus), available at [6390scout.app](https://6390scout.app). Teams collect match and pit evidence in isolated workspaces, with offline scouting on prepared devices.
 
+[Open the live demo](https://6390scout.app) · [Contribution guide](CONTRIBUTING.md) · [Architecture](docs/argus-2/architecture.md) · [MIT license](LICENSE)
+
+## Run your own workspace
+
+From a fresh clone with Node.js 22.12+ and npm installed, run:
+
+```sh
+node scripts/self-host.mjs
+```
+
+Open **http://localhost:3001** and create your first account and team. The command installs locked dependencies, builds the frontend and starts Express. It keeps data in `~/.argus`. Set `ARGUS_DATA_DIR` for a different location or `APP_PORT` for a different port. Stop with Ctrl+C. Run the same command after an update. For access on phones, use an HTTPS reverse proxy and set `COOKIE_SECURE=true` in the private `argus.env` before restarting. See the Debian guide below for an unattended installation.
+
+## What scouts see
+
+The desktop assignment view shows who covers each team. The phone dashboard shows a scout what to do next. Both images use the local QA workspace.
+
+![Desktop scout assignments](docs/argus-2/screenshots/assignments.webp)
+
+<img src="docs/argus-2/screenshots/phone.webp" width="300" alt="Argus dashboard on a phone" />
+
+## Adapt Argus for a season
+
+Edit the [starter forms and scoring rates](Clasue-scout-app/config/season.json), rebuild, then copy the template into your workspace. The [season guide](docs/argus-2/season-configuration.md) walks through a two-point practice action and how to verify it using a linked report.
+
 Start with the [instructions](instructions/contents.md), [first-event and device guide](docs/argus-2/device-support-and-field-guide.md), and [public release checklist](docs/argus-2/public-release-checklist.md). Public availability for every team/device is subject to the checklist's verified support, privacy, capacity and operational gates; an existing deployment is not evidence that all gates are cleared.
 
 ## What it is
@@ -168,7 +192,3 @@ npm run lint:active
 the data location and `APP_PORT=3001` to choose the server port.
 
 Release numbers follow the [versioning guide](docs/argus-2/versioning.md). The current version is stored in `Clasue-scout-app/package.json`.
-
-## License
-
-Argus is available under the [MIT License](LICENSE). Third-party code and assets in this repository keep their own licenses.

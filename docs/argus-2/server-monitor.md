@@ -10,7 +10,7 @@ Reach the server from anywhere, see whether it is online, and get a message when
 
 ## Set it up
 
-Works on Debian and Ubuntu, after Argus itself is installed with `scripts/install-debian.sh`. Tailscale's Personal plan and Healthchecks.io's 20-check plan are free.
+Works on Debian and Ubuntu, after Argus itself is installed with `scripts/install-debian.sh`. The one-command `scripts/self-host.mjs` is for trying Argus or running it by hand. It stops when its terminal closes, keeps its data in `~/.argus`, and does not work with this monitor or with [private deployment](private-deploy.md). If it is running on the server, stop it before you run the Debian installer, because both use port 3001. The Debian installer does not copy data from `~/.argus`. Tailscale's Personal plan and Healthchecks.io's 20-check plan are free.
 
 1. Install Tailscale on your phone and laptop and sign in.
 2. At [healthchecks.io](https://healthchecks.io), create a check with a period of 1 minute and a grace time of 5 minutes. Choose how it contacts you, then copy its ping URL. Treat that URL as private.

@@ -41,7 +41,7 @@ async function route(destination, ready) {
 try {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, destination, heading] of [['welcome', '/', 'Scout every match. Make every decision count.'], ['login', '/login', 'Sign in'], ['signup', '/signup', 'Create an account']]) {
+    for (const [name, destination, heading] of [['welcome', '/', 'Practice scouting a match'], ['login', '/login', 'Sign in'], ['signup', '/signup', 'Create an account']]) {
       await page.goto(`${baseURL}/#${destination}`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: heading, exact: true }).waitFor();
       await audit(name, width);

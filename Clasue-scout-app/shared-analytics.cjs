@@ -3,7 +3,7 @@ const { visibleQuestions } = require('./src/form-conditions.js');
 const cache=new Map();
 let cacheBytes=0;
 const clearAnalyticsCache=()=>{cache.clear();cacheBytes=0;};
-const publicQuestion=q=>({id:q.id,text:q.text,type:q.type,...(Array.isArray(q.options)?{options:q.options}:{}),...(Number.isFinite(q.min)?{min:q.min}:{}),...(Number.isFinite(q.max)?{max:q.max}:{})});
+const publicQuestion=(q,includeRate=false)=>({id:q.id,text:q.text,type:q.type,...(Array.isArray(q.options)?{options:q.options}:{}),...(includeRate===true&&Number.isFinite(q.pointsPerUnit)?{pointsPerUnit:q.pointsPerUnit}:{}),...(Number.isFinite(q.min)?{min:q.min}:{}),...(Number.isFinite(q.max)?{max:q.max}:{})});
 
 function sharedInputs(db, event) {
   const approved = new Set(event.shared_summary_policy?.metric_ids || []);
@@ -16,7 +16,7 @@ function sharedInputs(db, event) {
     if (!questions.length) return [];
     return [{ id: report.id, team_id: report.team_id, event_key: report.event_key, match_key: report.match_key, report_kind: report.report_kind,
       scouted_team: report.scouted_team, created_at: report.created_at, form_id: report.form_id, form_title: form?.title,
-      questions_snapshot: questions.map(publicQuestion),
+      questions_snapshot: questions.map(q=>publicQuestion(q,Array.isArray(report.questions_snapshot))),
       answers: Object.fromEntries(questions.filter(q => Object.hasOwn(report.answers || {}, q.id)).map(q => [q.id, report.answers[q.id]])) }];
   });
   return { forms, submissions, matches: event.matches || [] };
