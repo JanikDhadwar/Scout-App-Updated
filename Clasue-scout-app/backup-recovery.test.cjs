@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { randomBytes } = require('node:crypto');
+const { createMfaService, hotp } = require('./mfa-service.cjs');
 const script = path.resolve(__dirname, '../scripts/argus-backup.cjs');
 const { createBackup } = require('../scripts/argus-backup.cjs');
 
@@ -51,6 +53,21 @@ test('private backup and restore-to-new-target preserve unknown records and embe
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(target, 'db.json'))), input);
 }));
 
+test('private backup keeps two-step sign-in enrolments usable after restoration', () => temporary(directory => {
+  const { filename } = data(directory), backup = path.join(directory, 'backup'), target = path.join(directory, 'restored');
+  const name = 'argus-mfa.private.json', key = randomBytes(32).toString('base64'), now = () => Date.UTC(2026, 11, 22, 12);
+  const live = createMfaService(path.join(directory, name), key, { now }), enrollment = live.begin('user', 'user');
+  const { recovery_codes: codes } = live.confirm('user', enrollment.enrollment_id, hotp(enrollment.secret, Math.floor(now() / 30000)));
+  const made = cli('create', '--db', filename, '--out', backup, '--offline', '--include-private');
+  assert.equal(made.status, 0, made.stderr);
+  assert.equal(cli('restore', '--backup', backup, '--target', target).status, 0);
+  assert.deepEqual(fs.readFileSync(path.join(target, name)), fs.readFileSync(path.join(directory, name)));
+  const restored = createMfaService(path.join(target, name), key, { now });
+  assert.equal(restored.enrolled('user'), true);
+  assert.equal(restored.verify(restored.startLogin('user').challenge_id, codes[0]), 'user');
+  assert.throws(() => createMfaService(path.join(target, name), ''), /ARGUS_MFA_KEY is unavailable/);
+}));
+
 test('checksum corruption aborts verification and restoration before creating a destination', () => temporary(directory => {
   const { filename } = data(directory), backup = path.join(directory, 'backup'), target = path.join(directory, 'restored');
   assert.equal(cli('create', '--db', filename, '--out', backup, '--offline').status, 0);
@@ -83,9 +100,11 @@ test('corrupt or missing source databases never create misleading successful bac
 test('database-only backup excludes operator secrets unless explicitly selected', () => temporary(directory => {
   const { filename } = data(directory), backup = path.join(directory, 'backup');
   fs.writeFileSync(path.join(directory, 'argus.env'), 'SECRET=synthetic\n');
+  fs.writeFileSync(path.join(directory, 'argus-mfa.private.json'), '{"version":1,"users":{}}');
   const made = cli('create', '--db', filename, '--out', backup, '--offline');
   assert.equal(made.status, 0, made.stderr);
   assert.equal(fs.existsSync(path.join(backup, 'argus.env')), false);
+  assert.equal(fs.existsSync(path.join(backup, 'argus-mfa.private.json')), false);
   assert.match(made.stdout, /private.*false|database.only/i);
 }));
 

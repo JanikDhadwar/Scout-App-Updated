@@ -41,8 +41,11 @@ The database is preserved byte for byte, including unknown fields, IDs, archived
 - `argus.env`
 - `argus-integrations.private.json`
 - `argus-push.private.json`
+- `argus-mfa.private.json` (two-step sign-in enrolments, encrypted with `ARGUS_MFA_KEY`)
 
 These files can contain credentials. Keep the entire backup private, outside Git/releases/static roots; encrypt it before transport/off-host storage using the operator's approved mechanism. Without `--include-private`, the output is database-only and cannot be assumed sufficient to restore integrations. A nonstandard `ARGUS_ENV_FILE`, legacy `.env` elsewhere, service-manager settings, TLS/DNS credentials, deployment keys, external secrets, and other operator-managed files are **not discovered or copied**; add them to the protected infrastructure backup inventory separately.
+
+Two-step sign-in needs both `argus-mfa.private.json` and the same `ARGUS_MFA_KEY`. If the key is in `argus.env`, `--include-private` places it beside the enrolments it decrypts, so encrypt the whole backup. If the key is set anywhere else, back it up separately: the restored server refuses to start with enrolments but no key. A database-only backup, or one made before 5.13.1, contains no enrolments. Restoring one lets enrolled accounts sign in with only a password, or prevents startup when `ARGUS_REQUIRE_PRIVILEGED_MFA=true`; supply the current MFA file before activation. Restored enrolments are as old as the backup, so recovery codes used since then work again and should be regenerated.
 
 Session records are intentionally never copied or restored. Users must sign in again after recovery. This prevents restoration from reviving old authenticated sessions. The manifest is an integrity inventory, not a cryptographic signature: checksums cannot prove authenticity if an attacker can replace both manifest and files. Use access controls, encrypted off-host copies, and trusted retention/immutability controls.
 
@@ -62,7 +65,7 @@ Session records are intentionally never copied or restored. Users must sign in a
 1. Preserve the current service data and incident evidence. If the live server has accepted reports after the backup, do not overwrite it with an older backup.
 2. Choose a **new** private recovery directory in an isolated environment with no production network integration credentials in use. Verify the backup's trusted provenance and integrity.
 3. Run `verify`, then `restore` into that new directory. The utility verifies everything before creating a destination and refuses an existing destination. It reconstructs the database marker and the selected backed-up configuration, without sessions.
-4. Compare collection counts, report IDs, legacy/unknown fields, archived data, media, assignments, and permission boundaries against the backup inventory. Test sign-in and the application using controlled accounts. Do not post synthetic reports into the recovered real dataset.
+4. Confirm that an account with two-step sign-in is still asked for a code. Compare collection counts, report IDs, legacy/unknown fields, archived data, media, assignments, and permission boundaries against the backup inventory. Test sign-in and the application using controlled accounts. Do not post synthetic reports into the recovered real dataset.
 5. Keep recovered integrations disabled or network isolated during a drill. A restored `argus.env` can contain real provider credentials; never launch a drill server with them active by accident.
 6. Reapply verified erasures/retention actions that occurred after backup capture using the protected deletion ledger/process. Review session revocation, credential rotation, notifications, and pending external work before activation.
 7. If new reports exist outside the recovered snapshot, reconcile immutable submission IDs and revision conflicts through a separately reviewed process. Do not merge entire JSON files blindly or replace newer reports with older ones.
