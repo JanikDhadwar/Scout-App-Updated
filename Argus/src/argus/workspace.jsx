@@ -16,6 +16,7 @@ import {
   mainDestinations,
   sidebarDestinations,
   navigationGroup,
+  moreGroups,
   utilityDestinations,
   canSeeDestination,
   searchIndex,
@@ -30,7 +31,8 @@ import {
 import { EventData, MetricConfiguration } from "./operations.jsx";
 import { ReportLibrary } from "./report-library.jsx";
 import { SetupGuidance } from "./setup-guidance.jsx";
-import { MobileMore } from './workspace-navigation.jsx';
+import { MobileMore, PhoneSection } from './workspace-navigation.jsx';
+import { usePhoneLayout } from './phone-layout.js';
 import {watchLive} from './live-updates.js';
 import {readCurrent} from './current-read.js';
 import { PitDisplay, PitDisplaySettings } from "./restored-features.jsx";
@@ -94,6 +96,15 @@ export function RouteIcon({ name }) {
     events: "M4 6h16v14H4zM8 3v6m8-6v6M4 11h16",
     settings: "M4 7h16M4 17h16M8 4v6m8 4v6",
     search: "m16 16 5 5M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14",
+    display: "M3 4h18v12H3zM8 21h8m-4-5v5",
+    reports: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7m-7 4h7",
+    reminders: "M6 17V10a6 6 0 0 1 12 0v7l2 1H4zM10 21h4",
+    practice: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18m0 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8",
+    news: "M4 10v4h3l9 5V5l-9 5zM19 10v4M8 14v6h3v-4",
+    sync: "M20 11A8 8 0 0 0 6 6L4 8m0-5v5h5M4 13a8 8 0 0 0 14 5l2-2m0 5v-5h-5",
+    admin: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4",
+    history: "M12 3a9 9 0 1 1-8 5M4 3v5h5M12 8v5l3 2",
+    help: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .8-1 1.7M12 17v.1",
     more: "M4 12h1m6 0h1m6 0h1",
   };
   return (
@@ -507,7 +518,9 @@ export default function ArgusWorkspace({
       setNotice(e.message || "Could not update the picklist.");
     }
   }
+  const phone = usePhoneLayout();
   const activeGroup = navigationGroup(section);
+  const inMore = !mainDestinations.some(([key])=>key===activeGroup) || (section!=='pit' && moreGroups.some(([,pages])=>pages.some(([key])=>key===section)));
   const pageTitle =
     destinations.find(([key]) => key === section)?.[1] ||
     {
@@ -709,10 +722,10 @@ export default function ArgusWorkspace({
           <p className="a-muted">Your team, account and this device.</p>
           <a className="a-button" href="#/welcome">About Argus</a>
         </header>
-        <nav className="a-tool-list" aria-label="Settings tools">{utilityDestinations.filter(([key])=>key!=='settings'&&canSeeDestination(key,role)).map(([key,label])=><a key={key} className="a-button" href={`#/${key}`}>{label}</a>)}</nav>
-        <AccountSecurity api={api} user={user} onUserUpdate={onUserUpdate} workspace={workspace} role={role} onWorkspaceUpdate={onWorkspaceUpdate}/>
-        <IntegrationSettings api={api} workspaceId={workspace.id} role={role} />
-        <Match13Settings api={api} workspaceId={workspace.id} role={role}/>
+        <PhoneSection label="Event, team and device tools"><nav className="a-tool-list" aria-label="Settings tools">{utilityDestinations.filter(([key])=>key!=='settings'&&canSeeDestination(key,role)).map(([key,label])=><a key={key} className="a-button" href={`#/${key}`}>{label}</a>)}</nav></PhoneSection>
+        <PhoneSection label="Username, password and sign-in"><AccountSecurity api={api} user={user} onUserUpdate={onUserUpdate} workspace={workspace} role={role} onWorkspaceUpdate={onWorkspaceUpdate}/></PhoneSection>
+        <PhoneSection label="Event data connection"><IntegrationSettings api={api} workspaceId={workspace.id} role={role} /></PhoneSection>
+        <PhoneSection label="Match13 connection"><Match13Settings api={api} workspaceId={workspace.id} role={role}/></PhoneSection>
         <section className="a-panel a-stack">
           <h2>{workspace.name || `Team ${workspace.number}`}</h2>
           <p>
@@ -727,17 +740,17 @@ export default function ArgusWorkspace({
             <a className="a-button" href="#/myteam">
               My team
             </a>
-            <a className="a-button" href="#/news">
+            <a className="a-button a-wide-only" href="#/news">
               Team news
             </a>
-            <a className="a-button" href="#/assignments">
+            <a className="a-button a-wide-only" href="#/assignments">
               Assignments
             </a>
-            <a className="a-button" href="#/events">Events and history</a>
-            <a className="a-button" href="#/history">Browse event history</a>
-            <a className="a-button" href="#/help">Help and guide</a>
-            <a className="a-button" href="#/reminders">Reminders and availability</a>
-            {['owner','admin'].includes(role)&&<a className="a-button" href="#/admin">Admin control centre</a>}
+            <a className="a-button a-wide-only" href="#/events">Events and history</a>
+            <a className="a-button a-wide-only" href="#/history">Browse event history</a>
+            <a className="a-button a-wide-only" href="#/help">Help and guide</a>
+            <a className="a-button a-wide-only" href="#/reminders">Reminders and availability</a>
+            {['owner','admin'].includes(role)&&<a className="a-button a-wide-only" href="#/admin">Admin control centre</a>}
             {role === "owner" && (
               <a className="a-button" href="#/manage">
                 Manage members and forms
@@ -778,7 +791,7 @@ export default function ArgusWorkspace({
             )}
           </div>
         </section>
-        <PitDisplaySettings
+        <PhoneSection label="Pit display team"><PitDisplaySettings
           key={effectiveWorkspace.id}
           workspace={effectiveWorkspace}
           role={role}
@@ -787,7 +800,7 @@ export default function ArgusWorkspace({
             setDisplayWorkspace(saved);
             onWorkspaceUpdate?.(saved);
           }}
-        />
+        /></PhoneSection>
         <details className="a-panel a-disclosure">
           <summary>Account controls</summary>
           <section>
@@ -841,6 +854,20 @@ export default function ArgusWorkspace({
         : syncState.connection === "offline"
           ? "Offline / saved on device"
           : "Checking connection";
+  // Phones lead with the current task; setup help comes first only without an event.
+  const setupBelow = phone && !!event;
+  const setupHelp = !loading && ['dashboard','events','settings'].includes(section) && (
+    <SetupGuidance
+      key={`${user.id}:${workspace.id}`}
+      userId={user.id}
+      workspace={effectiveWorkspace}
+      event={event}
+      data={scoped}
+      role={role}
+      api={api}
+      section={section}
+    />
+  );
   return (
     <div className={`argus-app${sidebarHidden ? " a-sidebar-hidden" : ""}`}>
       <a
@@ -975,20 +1002,7 @@ export default function ArgusWorkspace({
               {syncState.error} <a href="#/sync">Review pending reports</a>
             </div>
           )}
-          {!loading && (
-            <>
-                {['dashboard','events','settings'].includes(section)&&<SetupGuidance
-                key={`${user.id}:${workspace.id}`}
-                userId={user.id}
-                workspace={effectiveWorkspace}
-                event={event}
-                data={scoped}
-                role={role}
-                api={api}
-                section={section}
-                />}
-            </>
-          )}
+          {!setupBelow && setupHelp}
           {loading ? (
             <div className="a-loading" role="status">
               Loading workspace…
@@ -1004,6 +1018,7 @@ export default function ArgusWorkspace({
               {body}
             </Suspense>
           )}
+          {setupBelow && setupHelp}
           <footer className="a-data-credit">
             Argus {APP_VERSION} · Powered by{" "}
             <a
@@ -1022,13 +1037,14 @@ export default function ArgusWorkspace({
           <a
             href={`#/${key}`}
             key={key}
-            aria-current={activeGroup===key?'page':undefined}
+            aria-current={!inMore&&activeGroup===key?'page':undefined}
           >
             <RouteIcon name={key} />
             <span>{label}</span>
           </a>
         ))}
         <button
+          className={inMore?'is-current':undefined}
           aria-expanded={more}
           aria-controls="mobile-more"
           aria-haspopup="dialog"
@@ -1038,7 +1054,7 @@ export default function ArgusWorkspace({
           More
         </button>
       </nav>
-      <MobileMore open={more} onClose={()=>setMore(false)} role={role}/>
+      <MobileMore open={more} onClose={()=>setMore(false)} role={role} section={section} Icon={RouteIcon}/>
       <>
         {transitionId && (
           <EventTransition

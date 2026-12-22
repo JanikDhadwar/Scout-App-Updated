@@ -31,7 +31,7 @@ Sources checked 2026-10-26:
 
 The final terms should identify the operator, describe the service and user/team-owner responsibilities, explain that predictions are estimates, require rights to submitted media, describe account moderation and service availability honestly, and give a real contact for concerns. Disclaimers are not a guarantee against claims; liability language needs jurisdiction-specific review, especially for minors.
 
-Do not invent an open-source license for Argus without confirming ownership and contributor permissions. The generated third-party notices do not license the Argus code. Review dependency-notice-gaps.txt and upstream licenses, including any required NOTICE text, before distribution. Verify permissions/attribution for external APIs and data sources; an API key alone does not establish redistribution rights.
+The owner chose the MIT License for Argus on 2026-12-22. Confirm that the other contributor agrees. The generated third-party notices do not license the Argus code. Review dependency-notice-gaps.txt and upstream licenses, including any required NOTICE text, before distribution. Verify permissions/attribution for external APIs and data sources; an API key alone does not establish redistribution rights.
 
 Commercial music trailers are excluded from future Git tracking and Git archives. Local originals remain. Previously pushed commits still retain their content; history removal or takedowns require a separate decision. Do not publicly distribute Starboy/Cake By The Ocean promotional exports without appropriate music permissions. Confirm rights to robot footage and submitted photos separately.
 

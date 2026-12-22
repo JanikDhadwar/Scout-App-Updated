@@ -1,4 +1,4 @@
-# App folder renamed in 5.16.1
+# App folder renamed in 5.17.1
 
 The app folder changed from `Clasue-scout-app` to `Argus`. The app itself is unchanged.
 

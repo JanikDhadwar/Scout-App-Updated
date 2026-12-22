@@ -16,7 +16,7 @@ chmod 700 "$SCOUT_STATE_DIR"
 # Validate optional edge-cache settings before changing services; absent settings skip purging.
 node "$REPO_DIR/Argus/deploy-cache.cjs" --check --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
 # Copy the old database once; reinstalling never replaces live data.
-# The app folder was called Clasue-scout-app before 5.16.1, and Git leaves the database there.
+# The app folder was called Clasue-scout-app before 5.17.1, and Git leaves the database there.
 for old_database in "$REPO_DIR/Argus/db.json" "$REPO_DIR/Clasue-scout-app/db.json"; do
   if [[ ! -f "$SCOUT_STATE_DIR/db.json" && -f "$old_database" ]]; then
     cp "$old_database" "$SCOUT_STATE_DIR/db.json"

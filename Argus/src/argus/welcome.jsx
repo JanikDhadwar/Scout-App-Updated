@@ -63,6 +63,7 @@ export default function WelcomeScreen({signedIn=false}){
   }
   function act(id,page=selected){
     if(id===target){go(step+1);return;}
+    if(id==='count'&&target==='save')return;
     if(active)stop();
     setSelected(page);
     setFailed(false);

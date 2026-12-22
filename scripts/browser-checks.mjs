@@ -48,6 +48,10 @@ try {
   assert.equal(await page.locator('.guided').count(),0);
   const button=name=>page.getByRole('button',{name,exact:true});
   for(const label of ['Help','Replay tour','Find my match','Back','Skip'])await button(label).click();
+  for(const label of ['Help','Replay tour','Find my match','Start practice report','Add one piece','Add one piece'])await button(label).click();
+  await page.getByText('2 pieces scored',{exact:true}).waitFor();
+  await page.getByText('Tour · 4 of 10',{exact:true}).waitFor();
+  await button('Skip').click();
   for(const label of ['Scout a match','Compare teams','Open pit display','Find my match']){
     await button(label).click();
     await page.locator('#product-preview summary').last().click();
@@ -125,9 +129,16 @@ try {
   const observations=page.locator('.a-compact-details').filter({has:page.locator(':scope > summary').filter({hasText:'Scouting observations'})});assert.equal(await observations.getAttribute('open'),null);
   await page.screenshot({path:path.join(artifacts,'compact-home-390.png'),fullPage:true});
   await page.getByRole('button',{name:'More',exact:true}).click();const more=page.getByRole('dialog',{name:'More',exact:true});await more.waitFor();
+  assert.deepEqual(await more.getByRole('heading',{level:3}).allTextContents(),['At the event','For you','Team and app']);
+  assert.equal(await more.getByRole('link',{name:'Match schedule',exact:true}).count(),0,'More does not repeat the bottom bar');
   await page.keyboard.press('Shift+Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#mobile-more')));
   await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>!!document.activeElement.closest('#mobile-more')));
   await more.getByRole('link',{name:'Alliance selection',exact:true}).click();await more.waitFor({state:'hidden'});await page.getByRole('heading',{name:'Alliance strategy',exact:true}).waitFor();
+  assert.equal(await page.locator('.a-mobile-nav .is-current').innerText(),'More','A page opened from More keeps More highlighted');
+  await route('/matches');for(const width of [390,360]){await page.setViewportSize({width,height:844});const action=await page.locator('.a-schedule-table tbody .a-button').last().boundingBox();assert.ok(action&&action.x>=0&&action.x+action.width<=width,`Match action is reachable without sideways scrolling at ${width}`);}
+  await page.setViewportSize({width:390,height:844});await route('/matches/2026qa_qm4');const launch=await page.getByRole('button',{name:'Start scouting',exact:true}).boundingBox();assert.ok(launch.y+launch.height<780,'Start scouting is visible without scrolling');
+  await route('/settings');await page.getByText('Username, password and sign-in',{exact:true}).click();await page.getByLabel('Username',{exact:true}).fill('unsaved_name');
+  await page.setViewportSize({width:844,height:390});await page.setViewportSize({width:390,height:844});assert.equal(await page.getByLabel('Username',{exact:true}).inputValue(),'unsaved_name','Rotation keeps unsaved Settings entries');
   await page.getByRole('button',{name:'More',exact:true}).click();await page.keyboard.press('Escape');await more.waitFor({state:'hidden'});await page.waitForFunction(()=>document.querySelector('.a-mobile-nav button[aria-controls="mobile-more"]').getAttribute('aria-expanded')==='false');
   assert.equal(await page.getByRole('button',{name:'More',exact:true}).evaluate(node=>document.activeElement===node),true,'Escape returns focus to More');
   await page.getByRole('button',{name:'More',exact:true}).click();await page.setViewportSize({width:1280,height:1000});await more.waitFor({state:'hidden'});
@@ -333,7 +344,7 @@ try {
    // Signup already sets a session. Explicitly sign out before testing the
    // sign-in UI; otherwise fast restoration can correctly skip that screen.
    assert.equal((await api(account,'/auth/logout','POST',{})).status,200);
-   await login(account,'qa_security');await route('/settings',account);await account.getByRole('region',{name:'Account security',exact:true}).waitFor();
+   await login(account,'qa_security');await route('/settings',account);await account.getByText('Username, password and sign-in',{exact:true}).click();await account.getByRole('region',{name:'Account security',exact:true}).waitFor();
    const section=account.getByRole('region',{name:'Account security',exact:true});
    await section.getByLabel('Username',{exact:true}).fill('qa_security_renamed');await section.getByLabel('Current password',{exact:true}).fill('ArgusQA2026!');await section.getByRole('button',{name:'Change username',exact:true}).click();await section.getByText('Username changed. Your reports and assignments are unchanged.',{exact:true}).waitFor();
    await section.getByLabel('Current password',{exact:true}).fill('ArgusQA2026!');await section.getByRole('button',{name:'Create recovery code',exact:true}).click();const code=await section.getByLabel('Recovery code',{exact:true}).inputValue();assert.match(code,/^[a-f0-9]{48}$/);
@@ -343,7 +354,7 @@ try {
    await account.getByLabel('Username',{exact:true}).fill('qa_security_renamed');await account.getByLabel('Saved recovery code',{exact:true}).fill(code);await account.getByLabel('New password',{exact:true}).fill('ResetQA2026!');await account.getByRole('button',{name:'Reset password',exact:true}).click();await account.getByText(/Password reset\. Sign in/).waitFor();
    await account.getByLabel('Password',{exact:true}).fill('ResetQA2026!');await account.locator('.auth-submit').click();await account.locator('.argus-app').waitFor();
    assert.equal((await api(account,'/auth/me')).data.username,'qa_security_renamed');
-   await route('/settings',account);const mfaSection=account.getByRole('region',{name:'Account security',exact:true});await mfaSection.getByLabel('Current password',{exact:true}).fill('ResetQA2026!');await mfaSection.getByText(/Multi-factor authentication/).click();await mfaSection.getByRole('button',{name:'Start MFA enrollment',exact:true}).click();const secret=await mfaSection.getByLabel('Authenticator secret',{exact:true}).inputValue();await mfaSection.getByLabel('Current six-digit code',{exact:true}).fill(hotp(secret,Math.floor(Date.now()/30000)));await mfaSection.getByRole('button',{name:'Confirm and enable MFA',exact:true}).click();const codes=(await mfaSection.locator('textarea').inputValue()).trim().split('\n');assert.equal(codes.length,10);
+   await route('/settings',account);await account.getByText('Username, password and sign-in',{exact:true}).click();const mfaSection=account.getByRole('region',{name:'Account security',exact:true});await mfaSection.getByLabel('Current password',{exact:true}).fill('ResetQA2026!');await mfaSection.getByText(/Multi-factor authentication/).click();await mfaSection.getByRole('button',{name:'Start MFA enrollment',exact:true}).click();const secret=await mfaSection.getByLabel('Authenticator secret',{exact:true}).inputValue();await mfaSection.getByLabel('Current six-digit code',{exact:true}).fill(hotp(secret,Math.floor(Date.now()/30000)));await mfaSection.getByRole('button',{name:'Confirm and enable MFA',exact:true}).click();const codes=(await mfaSection.locator('textarea').inputValue()).trim().split('\n');assert.equal(codes.length,10);
    await api(account,'/auth/logout','POST',{});await account.reload({waitUntil:'networkidle'});await account.goto(`${baseURL}/#/login`);await account.getByLabel('Username',{exact:true}).fill('qa_security_renamed');await account.getByLabel('Password',{exact:true}).fill('ResetQA2026!');await account.locator('.auth-submit').click();await account.getByRole('heading',{name:'Multi-factor authentication',exact:true}).waitFor();await account.getByLabel('Authenticator or recovery code',{exact:true}).fill(codes[0]);await account.getByRole('button',{name:'Verify and sign in',exact:true}).click();await account.locator('.argus-app').waitFor();assert.equal((await api(account,'/auth/me')).data.username,'qa_security_renamed');
   }catch(error){await account.screenshot({path:path.join(artifacts,'account-security-failure.png'),fullPage:true}).catch(()=>{});throw error;}finally{await accountContext.close();}
  });

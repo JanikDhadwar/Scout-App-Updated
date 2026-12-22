@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assignmentReports, buildSearchIndex, searchIndex, isCompleted, mainDestinations, sidebarDestinations, navigationGroup, utilityDestinations, canSeeDestination } from './workspace-model.js';
+import { assignmentReports, buildSearchIndex, searchIndex, isCompleted, mainDestinations, sidebarDestinations, navigationGroup, utilityDestinations, moreGroups, canSeeDestination } from './workspace-model.js';
 
 test('one scouting destination and one combined Teams presentation keep task context',()=>{
  assert.deepEqual(mainDestinations.map(([key])=>key),['dashboard','assignments','matches','teams','more']);
@@ -21,6 +21,12 @@ test('visible task links are unique, secondary tools remain accessible and Admin
  assert.equal(canSeeDestination('admin','admin'),true);
  assert.equal(buildSearchIndex({role:'member'}).some(row=>['/admin','/analyst'].includes(row.route)),false);
  assert.ok(![...sidebarDestinations,...utilityDestinations].some(([key])=>key==='analyst'));
+});
+
+test('phone More groups cover every secondary page once without repeating the bottom bar',()=>{
+ const more=moreGroups.flatMap(([,pages])=>pages.map(([key])=>key)),bar=mainDestinations.map(([key])=>key);
+ assert.equal(new Set(more).size,more.length);assert.ok(!more.some(key=>bar.includes(key)));
+ for(const [key] of [...utilityDestinations,...sidebarDestinations])assert.ok(more.includes(key)||bar.includes(key),`${key} is reachable on a phone`);
 });
 
 test('assignments complete only from matching submitted records, not unrelated or opened forms',()=>{

@@ -85,7 +85,7 @@ Before operating publicly, adopt the [operations handbook](docs/argus-2/public-o
    cd ~/Scout-App-Updated  # replace with your actual repository location
    mkdir -p ~/.local/share/scout-app
    chmod 700 ~/.local/share/scout-app
-   # The app folder was called Clasue-scout-app before version 5.16.1.
+   # The app folder was called Clasue-scout-app before version 5.17.1.
    for old_database in Argus/db.json Clasue-scout-app/db.json; do
      if [ -f "$old_database" ] && [ ! -f ~/.local/share/scout-app/db.json ]; then
        cp "$old_database" ~/.local/share/scout-app/db.json
@@ -154,6 +154,12 @@ sudo systemctl enable --now scout-update.timer
 Settings are in `/etc/scout-app.env`. For branch/port changes, rerun the installer
 with the desired variables so the web service and updater agree. Rerun the
 installer after changing your Node installation path or updating service setup.
+
+## Remote access and online status
+
+To reach the server from anywhere, see whether it is online and get a message when it goes down, set up the [server monitor](docs/argus-2/server-monitor.md).
+
+To update the server without going through GitHub, use [private deployment](docs/argus-2/private-deploy.md).
 
 ## Data and access
 
