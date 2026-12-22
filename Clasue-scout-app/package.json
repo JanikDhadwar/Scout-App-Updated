@@ -1,6 +1,7 @@
 {
   "name": "scout-app",
   "private": true,
+  "license": "MIT",
   "version": "5.14.0",
   "type": "module",
   "scripts": {

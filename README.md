@@ -168,3 +168,7 @@ npm run lint:active
 the data location and `APP_PORT=3001` to choose the server port.
 
 Release numbers follow the [versioning guide](docs/argus-2/versioning.md). The current version is stored in `Clasue-scout-app/package.json`.
+
+## License
+
+Argus is available under the [MIT License](LICENSE). Third-party code and assets in this repository keep their own licenses.
