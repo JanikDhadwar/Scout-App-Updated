@@ -18,7 +18,10 @@ function writeDeploymentStatus({stateDir,stage,status,targetRevision,checkoutRev
  // Only the allowlisted report is public. Command output and private logs stay private.
  for(const release of [path.join(directory,'current'),candidateRelease].filter(Boolean)) {
   try {
-   const dist=fs.realpathSync(path.join(release,'Clasue-scout-app','dist'));
+   // Releases built before 5.17.2 only have the old folder name.
+   const app=['Argus','Clasue-scout-app'].map(name=>path.join(release,name)).find(folder=>fs.existsSync(folder));
+   if(!app)continue;
+   const dist=fs.realpathSync(path.join(app,'dist'));
    const relative=path.relative(releases,dist);
    if(relative==='..'||relative.startsWith(`..${path.sep}`)||path.isAbsolute(relative))continue;
    const publicFile=path.join(dist,'deployment-status.json');

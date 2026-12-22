@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {resolveOverride}=require('./dependency-license-overrides.cjs');
-function generateNotices({root=path.resolve(__dirname,'../Clasue-scout-app'),supplementDirectory=path.join(__dirname,'license-notices'),gapsFile=path.resolve(__dirname,'../docs/argus-2/dependency-notice-gaps.txt')}={}){
+function generateNotices({root=path.resolve(__dirname,'../Argus'),supplementDirectory=path.join(__dirname,'license-notices'),gapsFile=path.resolve(__dirname,'../docs/argus-2/dependency-notice-gaps.txt')}={}){
 const supplementFile=path.join(supplementDirectory,'manifest.json');
 const supplements=fs.existsSync(supplementFile)?JSON.parse(fs.readFileSync(supplementFile,'utf8')).packages:[];
 const lock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json'),'utf8'));

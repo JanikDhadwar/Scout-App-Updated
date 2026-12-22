@@ -2,7 +2,7 @@ import { useState } from 'react';
 import bundledHelp from '../../help-content.json';
 
 // Committed, link-checked snapshot also works with older updaters which archive
-// only Clasue-scout-app. A first upgrade must not depend on parent directories.
+// only Argus. A first upgrade must not depend on parent directories.
 const sources = bundledHelp;
 const topics = Object.entries(sources).map(([path, text]) => ({ id: path.split('/').at(-1).replace('.md', ''), text, title: text.split('\n')[0].replace(/^#\s*/, '') }));
 function Inline({ text }) {

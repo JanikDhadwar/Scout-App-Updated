@@ -18,9 +18,9 @@ for(const file of files){
  if(!/\.(?:cjs|mjs|js|jsx|ts|tsx|json|md|ya?ml|toml|sh|html|example)$/.test(file)||file.endsWith('package-lock.json')||file.includes('license-notices/')||file.includes('third-party-notices'))continue;
  const value=fs.readFileSync(path.join(root,file),'utf8');
  for(const [rule,pattern]of patterns)if(pattern.test(value))failures.push({file,rule});
- if(file.startsWith('Clasue-scout-app/src/')&&/dangerouslySetInnerHTML|\.innerHTML\s*=/.test(value))failures.push({file,rule:'raw-html-sink'});
+ if(file.startsWith('Argus/src/')&&/dangerouslySetInnerHTML|\.innerHTML\s*=/.test(value))failures.push({file,rule:'raw-html-sink'});
 }
-const dist=path.join(root,'Clasue-scout-app','dist');
+const dist=path.join(root,'Argus','dist');
 if(fs.existsSync(dist)){
  const walk=directory=>{for(const entry of fs.readdirSync(directory,{withFileTypes:true})){const file=path.join(directory,entry.name);if(entry.isDirectory())walk(file);else if(/\.(?:js|html|json|css)$/.test(entry.name)){const value=fs.readFileSync(file,'utf8');for(const [rule,pattern]of patterns)if(pattern.test(value))failures.push({file:path.relative(root,file),rule:`build-${rule}`});}}};walk(dist);
 }

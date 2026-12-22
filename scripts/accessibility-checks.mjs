@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-const require = createRequire(new URL('../Clasue-scout-app/package.json', import.meta.url));
+const require = createRequire(new URL('../Argus/package.json', import.meta.url));
 const { chromium } = require('playwright');
 const { default: AxeBuilder } = require('@axe-core/playwright');
-const appVersion = require('../Clasue-scout-app/package.json').version;
+const appVersion = require('../Argus/package.json').version;
 
 const baseURL = process.env.QA_BASE_URL;
 assert.ok(baseURL && ['localhost', '127.0.0.1', '[::1]'].includes(new URL(baseURL).hostname), 'Accessibility checks require an explicit loopback QA_BASE_URL and disposable fixture server.');

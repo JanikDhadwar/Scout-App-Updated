@@ -3,7 +3,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const {createRequire}=require('node:module');
-const app=path.resolve(__dirname,'../Clasue-scout-app');
+const app=path.resolve(__dirname,'../Argus');
 const {chromium}=createRequire(path.join(app,'package.json'))('playwright');
 
 async function generate(){

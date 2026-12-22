@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-const require=createRequire(new URL('../Clasue-scout-app/package.json',import.meta.url));
+const require=createRequire(new URL('../Argus/package.json',import.meta.url));
 const {chromium}=require('playwright');
 const {default:AxeBuilder}=require('@axe-core/playwright');
 const baseURL=process.env.QA_BASE_URL;

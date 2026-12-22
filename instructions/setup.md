@@ -1,6 +1,6 @@
 # Setup
 
-Use Node 22.12 or newer. The active app folder is spelled Clasue-scout-app.
+Use Node 22.12 or newer. The active app folder is Argus.
 
 1. Preserve your current database before updating.
 2. Run bash scripts/install-debian.sh from the repository root as the normal installation user.

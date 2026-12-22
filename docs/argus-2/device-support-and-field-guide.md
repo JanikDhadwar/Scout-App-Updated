@@ -70,7 +70,7 @@ Use the real monitored support channel once the operator publishes it. Provide v
 
 ## Reproducing local browser checks
 
-From `Clasue-scout-app`, after building:
+From `Argus`, after building:
 
 ```powershell
 npm run test:browser

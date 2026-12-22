@@ -1,6 +1,6 @@
 # Change seasons
 
-Edit `Clasue-scout-app/config/season.json`. Each entry becomes a preview in the starter form library. Copy the practice target drill entry, give it a unique ID and title, and keep `kind` set to `match` or `pit`. Use stable, unique question IDs within each template. A visibility rule's `questionId` refers to an earlier question in that template. Argus assigns fresh IDs when a team copies the form.
+Edit `Argus/config/season.json`. Each entry becomes a preview in the starter form library. Copy the practice target drill entry, give it a unique ID and title, and keep `kind` set to `match` or `pit`. Use stable, unique question IDs within each template. A visibility rule's `questionId` refers to an earlier question in that template. Argus assigns fresh IDs when a team copies the form.
 
 For a fixed-rate scoring action, use one number field per action and phase. Set `min` to 0 and `pointsPerUnit` to the published points per successful action. Record the rule citation and revision in the template description. Omit the rate for observations without a verified conversion. The example awards two **practice** points per observed target hit.
 

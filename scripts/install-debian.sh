@@ -14,12 +14,15 @@ git check-ref-format --branch "$DEPLOY_BRANCH" >/dev/null
 mkdir -p "$SCOUT_STATE_DIR"
 chmod 700 "$SCOUT_STATE_DIR"
 # Validate optional edge-cache settings before changing services; absent settings skip purging.
-node "$REPO_DIR/Clasue-scout-app/deploy-cache.cjs" --check --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
+node "$REPO_DIR/Argus/deploy-cache.cjs" --check --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
 # Copy the old database once; reinstalling never replaces live data.
-if [[ ! -f "$SCOUT_STATE_DIR/db.json" && -f "$REPO_DIR/Clasue-scout-app/db.json" ]]; then
-  cp "$REPO_DIR/Clasue-scout-app/db.json" "$SCOUT_STATE_DIR/db.json"
-  chmod 600 "$SCOUT_STATE_DIR/db.json"
-fi
+# The app folder was called Clasue-scout-app before 5.17.2, and Git leaves the database there.
+for old_database in "$REPO_DIR/Argus/db.json" "$REPO_DIR/Clasue-scout-app/db.json"; do
+  if [[ ! -f "$SCOUT_STATE_DIR/db.json" && -f "$old_database" ]]; then
+    cp "$old_database" "$SCOUT_STATE_DIR/db.json"
+    chmod 600 "$SCOUT_STATE_DIR/db.json"
+  fi
+done
 NODE_BIN=$(command -v node)
 RUNTIME_PATH="$(dirname "$NODE_BIN"):$(dirname "$(command -v npm)"):/usr/local/bin:/usr/bin:/bin"
 sudo -v
@@ -30,11 +33,11 @@ Description=FRC Scout local web app
 After=network.target
 [Service]
 User=$DEPLOY_USER
-WorkingDirectory=$SCOUT_STATE_DIR/current/Clasue-scout-app
+WorkingDirectory=$SCOUT_STATE_DIR/current/Argus
 Environment=NODE_ENV=production
 Environment=APP_PORT=$APP_PORT
 Environment=DB_FILE=$SCOUT_STATE_DIR/db.json
-ExecStart=$NODE_BIN $SCOUT_STATE_DIR/current/Clasue-scout-app/server.cjs
+ExecStart=$NODE_BIN $SCOUT_STATE_DIR/current/Argus/server.cjs
 Restart=on-failure
 RestartSec=5
 UMask=0077

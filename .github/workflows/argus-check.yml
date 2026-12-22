@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: Clasue-scout-app
+        working-directory: Argus
     env:
       TBA_API_KEY: ''
       GROQ_API_KEY: ''
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: Clasue-scout-app/package-lock.json
+          cache-dependency-path: Argus/package-lock.json
       - name: Check deployment script syntax
         run: bash -n ../deploy.sh && bash -n ../scripts/server-monitor/install.sh && bash -n ../scripts/private-deploy/setup.sh
       - name: Install locked dependencies
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 25
     defaults:
       run:
-        working-directory: Clasue-scout-app
+        working-directory: Argus
     env:
       TBA_API_KEY: ''
       GROQ_API_KEY: ''
@@ -70,7 +70,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: Clasue-scout-app/package-lock.json
+          cache-dependency-path: Argus/package-lock.json
       - name: Install locked dependencies
         run: npm ci --include=dev --no-fund
       - name: Build fixture application

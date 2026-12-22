@@ -1,7 +1,7 @@
 import {performance} from 'node:perf_hooks';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-const require=createRequire(import.meta.url),{analyticsForUser,clearAnalyticsCache}=require('../Clasue-scout-app/shared-analytics.cjs');
+const require=createRequire(import.meta.url),{analyticsForUser,clearAnalyticsCache}=require('../Argus/shared-analytics.cjs');
 const questions=[{id:'count',text:'Measured actions',type:'number'},{id:'outcome',text:'Observed outcome',type:'select',options:['Yes','No','Unknown']}];
 const matches=Array.from({length:200},(_,index)=>({key:`2026qa_qm${index+1}`,comp_level:'qm',match_number:index+1,actual_time:1792324800+index*600,alliances:Object.fromEntries(['red','blue'].map((color,alliance)=>[color,{score:50,team_keys:Array.from({length:3},(_,slot)=>`frc${(index*6+alliance*3+slot)%100+1}`)}]))}));
 const event={id:'fixture',team_id:'w',event_key:'2026qa',event_teams:Array.from({length:100},(_,i)=>({team_number:i+1})),matches,analytics_config:{'f:count':{phase:'teleop',direction:'higher',insight:{kind:'mean',strength:7,concern:2}},'f:outcome':{phase:'auto',insight:{kind:'success_rate',outcomes:{Yes:'success',No:'failure',Unknown:'unknown'},strength:.8,concern:.5}}}};

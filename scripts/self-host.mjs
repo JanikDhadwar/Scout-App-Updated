@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const cwd = fileURLToPath(new URL('../Clasue-scout-app/', import.meta.url));
+const cwd = fileURLToPath(new URL('../Argus/', import.meta.url));
 const directory = path.resolve(process.env.ARGUS_DATA_DIR || path.join(homedir(), '.argus'));
 mkdirSync(directory, { recursive: true, mode: 0o700 });
 const envFile = path.join(directory, 'argus.env');
