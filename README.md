@@ -24,7 +24,7 @@ The desktop assignment view shows who covers each team. The phone dashboard show
 
 ## Adapt Argus for a season
 
-Edit the [starter forms and scoring rates](Clasue-scout-app/config/season.json), rebuild, then copy the template into your workspace. The [season guide](docs/argus-2/season-configuration.md) walks through a two-point practice action and how to verify it using a linked report.
+Edit the [starter forms and scoring rates](Argus/config/season.json), rebuild, then copy the template into your workspace. The [season guide](docs/argus-2/season-configuration.md) walks through a two-point practice action and how to verify it using a linked report.
 
 Start with the [instructions](instructions/contents.md), [first-event and device guide](docs/argus-2/device-support-and-field-guide.md), and [public release checklist](docs/argus-2/public-release-checklist.md). Public availability for every team/device is subject to the checklist's verified support, privacy, capacity and operational gates; an existing deployment is not evidence that all gates are cleared.
 
@@ -52,7 +52,7 @@ Create an account and create or join your team. Demo accounts are not provisione
 ---
 # Argus — Debian self-hosting
 
-The active app is `Clasue-scout-app/src/frc-scout-local.jsx`, served by
+The active app is `Argus/src/frc-scout-local.jsx`, served by
 `server.cjs` on port **3001**. It saves scouting data to a JSON file on your
 server. The Firebase component is not used.
 
@@ -85,10 +85,13 @@ Before operating publicly, adopt the [operations handbook](docs/argus-2/public-o
    cd ~/Scout-App-Updated  # replace with your actual repository location
    mkdir -p ~/.local/share/scout-app
    chmod 700 ~/.local/share/scout-app
-   if [ -f Clasue-scout-app/db.json ] && [ ! -f ~/.local/share/scout-app/db.json ]; then
-     cp Clasue-scout-app/db.json ~/.local/share/scout-app/db.json
-     chmod 600 ~/.local/share/scout-app/db.json
-   fi
+   # The app folder was called Clasue-scout-app before version 5.16.1.
+   for old_database in Argus/db.json Clasue-scout-app/db.json; do
+     if [ -f "$old_database" ] && [ ! -f ~/.local/share/scout-app/db.json ]; then
+       cp "$old_database" ~/.local/share/scout-app/db.json
+       chmod 600 ~/.local/share/scout-app/db.json
+     fi
+   done
    git pull --ff-only origin main
    # Cloudflare credentials are optional; installation works without them.
    bash scripts/install-debian.sh
@@ -173,7 +176,7 @@ neither the `current` symlink target nor your desired rollback release.
 ## Local development
 
 ```bash
-cd Clasue-scout-app
+cd Argus
 npm ci
 npm run dev
 # API requests from Vite are proxied to port 3001.
@@ -185,4 +188,4 @@ npm run lint:active
 `npm start` serves the built app. Use `DB_FILE=/absolute/path/db.json` to choose
 the data location and `APP_PORT=3001` to choose the server port.
 
-Release numbers follow the [versioning guide](docs/argus-2/versioning.md). The current version is stored in `Clasue-scout-app/package.json`.
+Release numbers follow the [versioning guide](docs/argus-2/versioning.md). The current version is stored in `Argus/package.json`.

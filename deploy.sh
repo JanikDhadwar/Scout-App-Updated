@@ -55,7 +55,15 @@ git merge --ff-only "refs/remotes/origin/$DEPLOY_BRANCH"
 report succeeded
 stage=cache_config
 report running
-node "$REPO_DIR/Clasue-scout-app/deploy-cache.cjs" --check --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
+node "$REPO_DIR/Argus/deploy-cache.cjs" --check --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
+# Installed services and rollback releases may use the app folder's old name.
+# Give a release both names so either service file can start it.
+link_app_names() {
+  if [[ -d "$1/Argus" && ! -e "$1/Clasue-scout-app" ]]; then ln -s Argus "$1/Clasue-scout-app"
+  elif [[ -d "$1/Clasue-scout-app" && ! -e "$1/Argus" ]]; then ln -s Clasue-scout-app "$1/Argus"
+  fi
+}
+[[ -z "$previous" || ! -d "$previous" ]] || link_app_names "$previous"
 activate() {
   ln -sfn "$1" "$SCOUT_STATE_DIR/current.next"
   mv -Tf "$SCOUT_STATE_DIR/current.next" "$SCOUT_STATE_DIR/current"
@@ -72,7 +80,7 @@ healthy() {
 finish_cache() {
   stage=cache_purge
   report running
-  node "$REPO_DIR/Clasue-scout-app/deploy-cache.cjs" --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
+  node "$REPO_DIR/Argus/deploy-cache.cjs" --env "$SCOUT_STATE_DIR/cloudflare-deploy.env"
   printf '%s\n' "$revision" > "$SCOUT_STATE_DIR/deployed-revision"
   stage=complete
   report succeeded
@@ -88,8 +96,9 @@ stage=archive
 report running
 release=$(mktemp -d "$SCOUT_STATE_DIR/releases/$revision.XXXXXX")
 echo "Building $revision in $release"
-git archive "$revision" deploy.sh Clasue-scout-app instructions scripts | tar -x -C "$release"
-cd "$release/Clasue-scout-app"
+git archive "$revision" deploy.sh Argus instructions scripts | tar -x -C "$release"
+link_app_names "$release"
+cd "$release/Argus"
 stage=install
 report running
 npm ci --include=dev --no-audit --no-fund

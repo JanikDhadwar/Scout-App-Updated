@@ -1,6 +1,6 @@
 # Internal architecture
 
-The deployed entry is Clasue-scout-app/src/main.jsx → frc-scout-local.jsx. React/Vite serves a PWA; Express server.cjs owns authorization and JSON persistence.
+The deployed entry is Argus/src/main.jsx → frc-scout-local.jsx. React/Vite serves a PWA; Express server.cjs owns authorization and JSON persistence.
 
 Canonical team_allocations store permanent owners. assignments store effective pit/match duties. Accepted handoffs update a single duty and append responsibility_history. Legacy event.assignment is a compatibility mirror, not a second editable owner source.
 
@@ -10,6 +10,6 @@ Audit entries are stored with mutations and contain operational metadata, not pa
 
 IndexedDB scout-device-v1 retains cache/queue/drafts/meta/receipts. Practice queue entries use the practice endpoint; existing real report payloads and draft keys remain compatible.
 
-All profile/comparison/analyst/export calculations use analytics.js. Blue Alliance and Match13 keys are private server settings. Run npm test and npm run build in Clasue-scout-app. Browser tests run only against temporary local fixtures.
+All profile/comparison/analyst/export calculations use analytics.js. Blue Alliance and Match13 keys are private server settings. Run npm test and npm run build in Argus. Browser tests run only against temporary local fixtures.
 
 

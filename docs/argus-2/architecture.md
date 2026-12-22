@@ -1,6 +1,6 @@
 # Argus architecture
 
-A scout enters a report in the React application at `Clasue-scout-app/src/frc-scout-local.jsx`. The Vite build produces the static app and service worker. Express serves those assets and the same-origin API from `server.cjs`. The Firebase entry is historical.
+A scout enters a report in the React application at `Argus/src/frc-scout-local.jsx`. The Vite build produces the static app and service worker. Express serves those assets and the same-origin API from `server.cjs`. The Firebase entry is historical.
 
 The offline client stores drafts and queued submissions in IndexedDB (`scout-device-v1`), scoped to the account and workspace. A committed local write protects a draft through reload. The server acknowledges uploads by immutable submission ID. A retry can confirm an existing report, while conflicting content requires review.
 

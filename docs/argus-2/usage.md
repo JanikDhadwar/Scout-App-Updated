@@ -2,9 +2,9 @@
 
 ## Local development
 
-From `Clasue-scout-app`, run `npm ci`, then `npm run dev`. The Vite frontend proxies `/api` to the local Express server on port 3001. `npm run build` produces the PWA. `npm start` serves that build and the database API.
+From `Argus`, run `npm ci`, then `npm run dev`. The Vite frontend proxies `/api` to the local Express server on port 3001. `npm run build` produces the PWA. `npm start` serves that build and the database API.
 
-The server uses `DB_FILE` when configured, otherwise `Clasue-scout-app/db.json`. Tests always use temporary files. Existing users can sign in with their existing passwords. New users receive server-side scrypt password hashes. Restarting the server clears its in-memory sessions, so users must sign in again online. Downloaded reports and drafts remain on their devices.
+The server uses `DB_FILE` when configured, otherwise `Argus/db.json`. Tests always use temporary files. Existing users can sign in with their existing passwords. New users receive server-side scrypt password hashes. Restarting the server clears its in-memory sessions, so users must sign in again online. Downloaded reports and drafts remain on their devices.
 
 ## Event workflow
 
@@ -34,7 +34,7 @@ No production deployment was performed as part of this redesign. The repository'
 
 ## Production secrets
 
-Keep credentials outside Git and release directories. On the existing Debian installation, place TBA_API_KEY, GROQ_API_KEY and GROQ_MODEL in ~/.local/share/scout-app/argus.env with permissions 600. The server loads argus.env beside the configured DB_FILE, or ARGUS_ENV_FILE when explicitly set. Environment variables take precedence. Local development continues to load Clasue-scout-app/.env. Set COOKIE_SECURE=true for the HTTPS deployment. Private local credentials do not travel through a Git push.
+Keep credentials outside Git and release directories. On the existing Debian installation, place TBA_API_KEY, GROQ_API_KEY and GROQ_MODEL in ~/.local/share/scout-app/argus.env with permissions 600. The server loads argus.env beside the configured DB_FILE, or ARGUS_ENV_FILE when explicitly set. Environment variables take precedence. Local development continues to load Argus/.env. Set COOKIE_SECURE=true for the HTTPS deployment. Private local credentials do not travel through a Git push.
 
 ## Setup without a terminal
 

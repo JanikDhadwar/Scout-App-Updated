@@ -3,8 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { migrate } = require('../Clasue-scout-app/database.cjs');
-const appVersion = require('../Clasue-scout-app/package.json').version;
+const { migrate } = require('../Argus/database.cjs');
+const appVersion = require('../Argus/package.json').version;
 const privateNames = ['argus.env', 'argus-integrations.private.json', 'argus-push.private.json'];
 const allowedNames = new Set(['db.json', ...privateNames]);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');

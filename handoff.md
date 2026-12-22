@@ -18,7 +18,7 @@ The current checkout declares `web-push@3.6.7` but the local dependency tree lac
 
 ## Current state
 
-Argus runs locally at http://localhost:3001. The active application is `Clasue-scout-app/src/frc-scout-local.jsx`, served by `Clasue-scout-app/server.cjs`. The Firebase entry is unused. Read `AGENTS.md` before making changes.
+Argus runs locally at http://localhost:3001. The active application is `Argus/src/frc-scout-local.jsx`, served by `Argus/server.cjs`. The Firebase entry is unused. Read `AGENTS.md` before making changes.
 
 Work remains uncommitted on `main`. Nothing from this work has been pushed or deployed. A push to the deployment branch triggers the production updater, so obtain explicit deployment authorization first. Preserve all existing edits, including the local Vite configuration and `pnpm-workspace.yaml`.
 
@@ -47,7 +47,7 @@ Historical feature comparison used commit `e1a3276a36ac104c63ef92923eac0400ada35
 
 ## Run locally
 
-From `Clasue-scout-app`:
+From `Argus`:
 
 ```powershell
 npm run build
@@ -56,13 +56,13 @@ npm start
 
 Open http://localhost:3001. The current local instance already serves the latest built app. Do not start a second server if port 3001 is occupied by this instance. `npm run dev` is available for frontend development with the API proxy.
 
-By default, the local server uses `Clasue-scout-app/db.json`. `DB_FILE` selects another database and `APP_PORT` selects another port. Never use real data for mutable automated browser checks. Keep integration files private beside the selected database; never copy keys into source or release artifacts.
+By default, the local server uses `Argus/db.json`. `DB_FILE` selects another database and `APP_PORT` selects another port. Never use real data for mutable automated browser checks. Keep integration files private beside the selected database; never copy keys into source or release artifacts.
 
 ## Validation status
 
 Last implementation checks: 64 unit/API/offline/export tests passed, focused ESLint passed, and production/PWA build passed. All 28 Edge browser checks passed against a temporary fixture database, including offline reload/reconnection and layouts at 1440, 1280, 1024, 768, 390 and 360px. Consecutive builds produced different release IDs; synthetic execution of the built cache cleanup retained current and unrelated caches.
 
-Normal verification commands from `Clasue-scout-app`:
+Normal verification commands from `Argus`:
 
 ```powershell
 npm test

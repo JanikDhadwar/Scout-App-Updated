@@ -10,9 +10,9 @@ Use three numbers: **major.minor.patch**.
 
 This is product versioning using the familiar three-number format. Major releases may include a significant redesign even if the APIs remain compatible. Any incompatible changes must still be documented, with migrations that preserve scouting records.
 
-`Clasue-scout-app/package.json` is the version source. The sidebar, signed-out page, workspace footer, health API and generated release metadata all read it. The lockfile must match. Unique build IDs and commit hashes remain separate: they identify the precise deployed build, including repeated builds of the same version, and continue to control offline cache refresh.
+`Argus/package.json` is the version source. The sidebar, signed-out page, workspace footer, health API and generated release metadata all read it. The lockfile must match. Unique build IDs and commit hashes remain separate: they identify the precise deployed build, including repeated builds of the same version, and continue to control offline cache refresh.
 
-Every update must change the version number, however small. Choose the increment based on the size of the delivered change, then run one of these from `Clasue-scout-app`:
+Every update must change the version number, however small. Choose the increment based on the size of the delivered change, then run one of these from `Argus`:
 
 ```bash
 npm version patch --no-git-tag-version

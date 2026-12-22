@@ -18,7 +18,7 @@ All items apply before unrestricted public release unless explicitly conditional
 
 Repository context inspected for this checklist:
 
-- Active React app: `Clasue-scout-app/src/frc-scout-local.jsx`; shared UI: `Clasue-scout-app/src/argus/workspace.css`; server: `Clasue-scout-app/server.cjs`; shared calculations: `Clasue-scout-app/src/argus/analytics.js`.
+- Active React app: `Argus/src/frc-scout-local.jsx`; shared UI: `Argus/src/argus/workspace.css`; server: `Argus/server.cjs`; shared calculations: `Argus/src/argus/analytics.js`.
 - The server remains a single-writer JSON design. The 5.11.0 work adds a process guard, bounded asynchronous password hashing, a 16 KB authentication body limit, safe diagnostics and request-local read reuse. Reports retain the larger media body limit. Larger local workloads still exceed the proposed p95 latency target; this document does not establish a safe public capacity.
 - `release-readiness-5.9.0.md` records unresolved privacy/contact/children's-account decisions, dependency notice review, and production infrastructure checks. Its historical test results are not proof for a future candidate.
 - `live-scouting-5.10.1.md` records 122 passing unit/API tests and 25 fixture browser checks for that snapshot, plus six viewport widths. Native PowerPoint rendering was unavailable. Actual cross-platform and fleet-scale readiness remains unproven by those results.
@@ -412,9 +412,9 @@ Evidence: public documentation review and independent onboarding feedback.
 ## 23. Release-candidate verification
 
 - [ ] Start from a recorded clean candidate revision and review the diff; confirm no unrelated changes, real datasets, secrets, or generated private artifacts are included.
-- [x] Increment `Clasue-scout-app/package.json` and matching lockfile version for the delivered change; select patch/minor/major according to project policy.
-- [x] Run `npm test` in `Clasue-scout-app`; retain test names, counts, exit status, runtime, and environment.
-- [x] Run `npm run build` in `Clasue-scout-app`; inspect release metadata and warnings and confirm the active local app is built.
+- [x] Increment `Argus/package.json` and matching lockfile version for the delivered change; select patch/minor/major according to project policy.
+- [x] Run `npm test` in `Argus`; retain test names, counts, exit status, runtime, and environment.
+- [x] Run `npm run build` in `Argus`; inspect release metadata and warnings and confirm the active local app is built.
 - [x] Run focused ESLint on changed active modules, using `npm run lint:active` where appropriate; record any excluded/pre-existing findings.
 - [x] Run `npm run test:browser` using its disposable fixture DB/server and Edge default. Repeat in production mode where needed to exercise production behavior.
 - [x] Verify offline reload/reconnection, roles, assignment context/handoffs, picklist persistence, presentation keyboard controls, and real downloads on the candidate.

@@ -3,7 +3,7 @@ const path=require('node:path');
 const net=require('node:net');
 const {spawn}=require('node:child_process');
 const {createFixture}=require('./qa-fixture.cjs');
-const appDirectory=path.resolve(__dirname,'../Clasue-scout-app');
+const appDirectory=path.resolve(__dirname,'../Argus');
 const nodeEnv=process.env.QA_NODE_ENV||'test';
 if(!['test','production'].includes(nodeEnv))throw new Error('QA_NODE_ENV must be test or production.');
 const exited=child=>new Promise((resolve,reject)=>{child.once('error',reject);child.once('exit',(code,signal)=>resolve({code,signal}));});
