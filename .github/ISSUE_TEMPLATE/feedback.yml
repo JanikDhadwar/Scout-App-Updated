@@ -1,0 +1,59 @@
+name: Argus feedback
+description: Tell the Argus team what worked, what broke, or what your team needs.
+title: "[Feedback] "
+labels: ["feedback", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Argus. This page is public, so please don't include names, emails, phone numbers, join passwords, scouting answers, photos or anything about a student. Describe what happened instead.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feedback is this?
+      options:
+        - Something broke or lost data
+        - Something was confusing
+        - Feature request
+        - It worked well (tell us what)
+    validations:
+      required: true
+  - type: input
+    id: team
+    attributes:
+      label: FRC team number (optional)
+      description: Helps us see which teams are using Argus. Leave blank if you'd rather not say.
+      placeholder: "1234"
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where were you using it?
+      options:
+        - At an event
+        - Practice or pre-season setup
+        - Analysis or picklist meeting
+        - Somewhere else
+  - type: dropdown
+    id: device
+    attributes:
+      label: Device
+      multiple: true
+      options:
+        - Android phone
+        - iPhone
+        - Tablet
+        - Chromebook
+        - Laptop or desktop
+  - type: textarea
+    id: details
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a problem, list the steps. Screenshots are welcome if they show no personal details.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Argus version (optional)
+      description: Shown in Settings or Help.
+      placeholder: "5.17.1"

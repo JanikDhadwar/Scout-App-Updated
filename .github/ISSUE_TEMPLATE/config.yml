@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Argus help and field guide
+    url: https://github.com/JanikDhadwar/Scout-App-Updated/blob/main/instructions/contents.md
+    about: Setup steps, offline scouting and event-day tips.
