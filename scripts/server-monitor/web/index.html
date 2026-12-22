@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B1018">
+<title>Argus server</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="/monitor.css">
+<script src="/monitor.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Argus server</h1>
+    <p id="machine"></p>
+  </header>
+  <section id="summary" data-state="waiting" aria-live="polite">
+    <span id="symbol" aria-hidden="true">…</span>
+    <div><h2 id="headline">Checking the server</h2><p id="explain"></p></div>
+  </section>
+  <div id="details" hidden>
+    <section aria-labelledby="load-title">
+      <h2 id="load-title">Computer</h2>
+      <dl id="meters"></dl>
+    </section>
+    <section aria-labelledby="history-title">
+      <div class="row"><h2 id="history-title">Last 24 hours</h2><p id="uptime"></p></div>
+      <div id="timeline" role="img"></div>
+      <div class="row small"><span>24 hours ago</span><span>Now</span></div>
+      <ul id="incidents"></ul>
+    </section>
+    <section aria-labelledby="parts-title">
+      <h2 id="parts-title">Running parts</h2>
+      <ul id="parts"></ul>
+    </section>
+    <section aria-labelledby="control-title">
+      <h2 id="control-title">Control</h2>
+      <p>For full access, open a terminal on any device in your Tailscale network and run:</p>
+      <code id="ssh"></code>
+      <div class="buttons">
+        <button id="restart" type="button">Restart Argus</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+        <button type="button" data-log="scout-app.service">Show app log</button>
+        <button type="button" data-log="scout-update.service">Show update log</button>
+      </div>
+      <p id="message" role="status"></p>
+      <pre id="log" tabindex="0" aria-label="Log" hidden></pre>
+    </section>
+  </div>
+</main>
+</body>
+</html>
