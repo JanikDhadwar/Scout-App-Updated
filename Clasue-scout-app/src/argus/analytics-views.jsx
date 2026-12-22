@@ -523,7 +523,7 @@ function MetricTable({
                   {metric.unit ? ` · ${metric.unit}` : ""}
                 </small>
               </th>
-              <td>{formatValue(metric.mean)}</td>
+              <td>{formatValue(metric.mean)}{metric.meanActionPoints != null && <small>{formatValue(metric.meanActionPoints)} action points per match ({metric.scoredMatches} linked)</small>}</td>
               <td>{formatValue(metric.median)}</td>
               <td>
                 {metric.n

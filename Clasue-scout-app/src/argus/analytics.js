@@ -53,6 +53,20 @@ const matchKey = match => match.key || match.match_key || match.id;
 const includesTeam = (match,number) => ['red','blue'].some(alliance=>(match.alliances?.[alliance]?.team_keys || []).some(key=>String(key)===`frc${number}`));
 const completed = match => !!(match.actual_time || match.post_result_time || ['red','blue'].some(color=>Number(match.alliances?.[color]?.score)>=0 && match.alliances?.[color]?.score != null));
 
+function actionPoints(groups) {
+ const scores = [];
+ for (const items of groups.values()) {
+   if (!items[0].matchKey) continue;
+   const points = items.map(item => {
+     const count = Number(item.value);
+     const rate = item.pointsPerUnit;
+     return Number.isSafeInteger(count) && count >= 0 && Number.isFinite(rate) && rate >= 0 ? count * rate : NaN;
+   });
+   if (points.every(Number.isFinite)) scores.push(median(points));
+ }
+ return scores.length ? {meanActionPoints:scores.reduce((sum,value)=>sum+value,0)/scores.length,scoredMatches:scores.length} : {};
+}
+
 /** Pure scoped analytics. No scoring weights or semantic question-name inference.
  * Numeric means use one median per linked match; unlinked reports stay individual.
  * Missing/invalid/eligible refer to raw observations, not match medians.
@@ -98,7 +112,7 @@ export function buildAnalytics({forms=[],reports=[],event=null,teams=[],matches=
    const metrics={},disagreements=[],notes=[];
    for(const descriptor of metricList) {
      const relevant=metricSource.filter(report=>report.form_id===descriptor.formId && visibleQuestions(questionsFor(report,scopedForms),report.answers || {}).some(q=>q.id===descriptor.questionId));
-     const observations=relevant.filter(report=>hasAnswer(report.answers?.[descriptor.questionId])).map(report=>{const question=questionsFor(report,scopedForms).find(q=>q.id===descriptor.questionId);return {reportId:report.id,matchKey:kind==='pit'?null:report.match_key || null,reportKind:report.report_kind || 'unspecified',createdAt:report.created_at,value:report.answers[descriptor.questionId],min:question?.min,max:question?.max};});
+     const observations=relevant.filter(report=>hasAnswer(report.answers?.[descriptor.questionId])).map(report=>{const question=questionsFor(report,scopedForms).find(q=>q.id===descriptor.questionId);return {reportId:report.id,matchKey:kind==='pit'?null:report.match_key || null,reportKind:report.report_kind || 'unspecified',createdAt:report.created_at,value:report.answers[descriptor.questionId],min:question?.min,max:question?.max,pointsPerUnit:report.questions_snapshot ? question?.pointsPerUnit : undefined};});
      const base={...descriptor,eligible:relevant.length,missing:relevant.length-observations.length,invalid:0,sourceIds:observations.map(value=>value.reportId),observations};
      if(['number','scale'].includes(descriptor.type)){
        const valid=observations.filter(item=>finite(item.value) && (descriptor.type!=='scale' || Number(item.value)>=1 && Number(item.value)<=10)&&(item.min==null||Number(item.value)>=Number(item.min))&&(item.max==null||Number(item.value)<=Number(item.max)));
@@ -106,7 +120,7 @@ export function buildAnalytics({forms=[],reports=[],event=null,teams=[],matches=
        const values=[...groups].map(([key,items])=>({key,matchKey:items[0].matchKey,createdAt:items[0].createdAt,value:median(items.map(item=>Number(item.value))),sourceIds:items.map(item=>item.reportId)})).sort(orderValues);
        for(const [key,items] of groups)if(items[0].matchKey && new Set(items.map(item=>Number(item.value))).size>1)disagreements.push({metricId:descriptor.id,label:descriptor.label,matchKey:key,values:items.map(item=>Number(item.value)),sourceIds:items.map(item=>item.reportId)});
        const numbers=values.map(item=>item.value),n=numbers.length,mean=n?numbers.reduce((sum,value)=>sum+value,0)/n:null;
-       metrics[descriptor.id]={...base,n,observationCount:valid.length,invalid:observations.length-valid.length,values,mean,median:median(numbers),min:n?Math.min(...numbers):null,max:n?Math.max(...numbers):null,stddev:n?Math.sqrt(numbers.reduce((sum,value)=>sum+(value-mean)**2,0)/n):null,aggregation:kind==='pit'?'Separate pit observations; excluded from match performance.':'One median per linked match; separate observations when match is unknown.'};
+       metrics[descriptor.id]={...base,n,...(kind==='match' && descriptor.type==='number' ? actionPoints(groups) : {}),observationCount:valid.length,invalid:observations.length-valid.length,values,mean,median:median(numbers),min:n?Math.min(...numbers):null,max:n?Math.max(...numbers):null,stddev:n?Math.sqrt(numbers.reduce((sum,value)=>sum+(value-mean)**2,0)/n):null,aggregation:kind==='pit'?'Separate pit observations; excluded from match performance.':'One median per linked match; separate observations when match is unknown.'};
      } else if(['select','boolean'].includes(descriptor.type)){
        const counts=new Map();observations.forEach(item=>counts.set(String(item.value),(counts.get(String(item.value)) || 0)+1));
        const groups=new Map();observations.filter(item=>item.matchKey).forEach(item=>groups.set(item.matchKey,[...(groups.get(item.matchKey) || []),item]));

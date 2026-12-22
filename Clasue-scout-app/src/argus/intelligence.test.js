@@ -75,3 +75,16 @@ test('snapshot numeric ranges apply consistently to statistics and intelligence,
  assert.equal(a.teams[0].intelligence.observations.find(row=>row.id==='f:count').value,1);
  const unknown=build([report(1,'Yes',10,{created_at:null})],{matches:[]});assert.equal(unknown.teams[0].intelligence.lastMatch,null);
 });
+
+test('action points use saved match rates, including zero and one median per match',()=>{
+ const q={id:'count',type:'number',text:'Hits',pointsPerUnit:2,min:0};
+ const scored=(n,value,extra={})=>report(n,'Yes',value,{questions_snapshot:[q],...extra});
+ const team=build([
+   scored(1,1),scored(1,3,{id:'duplicate'}),scored(2,0),
+   scored(3,5,{questions_snapshot:undefined}),scored(4,20,{match_key:null}),
+   scored(5,10,{report_kind:'pit'}),scored(6,''),scored(7,'invalid')
+ ],{forms:[{...forms[0],questions:[{...q,pointsPerUnit:100}]}]}).teams[0];
+ assert.equal(team.metrics['f:count'].meanActionPoints,2);
+ assert.equal(team.metrics['f:count'].scoredMatches,2);
+ assert.equal(team.pitMetrics['f:count'].meanActionPoints,undefined);
+});
