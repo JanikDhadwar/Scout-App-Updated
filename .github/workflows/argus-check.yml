@@ -33,7 +33,7 @@ jobs:
           cache: npm
           cache-dependency-path: Clasue-scout-app/package-lock.json
       - name: Check deployment script syntax
-        run: bash -n ../deploy.sh
+        run: bash -n ../deploy.sh && bash -n ../scripts/server-monitor/install.sh
       - name: Install locked dependencies
         run: npm ci --include=dev --no-fund
       - name: Test application and deployment status
