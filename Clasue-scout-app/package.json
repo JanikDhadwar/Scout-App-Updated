@@ -1,14 +1,14 @@
 {
   "name": "scout-app",
   "private": true,
-  "version": "5.17.0",
+  "version": "5.17.1",
   "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "node server.cjs",
     "test:browser": "node ../scripts/run-browser-checks.cjs",
     "test:browser:expansion": "node ../scripts/run-browser-checks.cjs --expansion",
-    "test": "node --test ../scripts/deploy-status.test.cjs ../scripts/server-monitor/monitor.test.cjs *.test.cjs src/form-conditions.test.js src/offline-client.test.js src/argus/*.test.js",
+    "test": "node --test ../scripts/deploy-status.test.cjs ../scripts/argus-usage.test.cjs ../scripts/server-monitor/monitor.test.cjs *.test.cjs src/form-conditions.test.js src/offline-client.test.js src/argus/*.test.js",
     "dev": "concurrently \"node server.cjs\" \"vite\"",
     "build": "vite build",
     "lint": "eslint .",
