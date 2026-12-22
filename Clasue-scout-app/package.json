@@ -1,8 +1,8 @@
 {
   "name": "scout-app",
   "private": true,
+  "version": "5.17.0",
   "license": "MIT",
-  "version": "5.16.0",
   "type": "module",
   "scripts": {
     "start": "node server.cjs",

@@ -1,6 +1,6 @@
 # Admin control centre
 
-Open Settings → Page tools → Admin control centre, or More → Team tools and help on a phone.
+Open Admin from the sidebar, or More → Team and app → Admin on a phone.
 
 Needs attention shows missing pit reports, completed-match reports, current responsible scouts, permanent-owner context, unowned teams, conflicts, handoffs and practice progress.
 

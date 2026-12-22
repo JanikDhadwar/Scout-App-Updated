@@ -62,6 +62,12 @@ export const utilityDestinations = [
   ['history', 'Event history'], ['practice', 'Practice scouting'],
   ['admin', 'Admin'], ['settings', 'Settings'], ['help', 'Help'],
 ];
+// Phone More menu: grouped by when a scout needs it, without repeating the bottom bar.
+export const moreGroups = [
+  ['At the event', [['pit', 'Pit scouting'], ['strategy', 'Alliance selection'], ['display', 'Pit display'], ['reports', 'Reports and export']]],
+  ['For you', [['reminders', 'Reminders'], ['practice', 'Practice scouting'], ['news', 'Team news'], ['sync', 'Device and sync']]],
+  ['Team and app', [['settings', 'Settings'], ['admin', 'Admin'], ['events', 'Event setup'], ['history', 'Event history'], ['help', 'Help']]],
+];
 export const canSeeDestination = (key, role) => key !== 'admin' || ['owner', 'admin'].includes(role);
 export const matchLabel = (match) =>
   match?.comp_level === "qm"
