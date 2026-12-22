@@ -85,7 +85,7 @@ Before operating publicly, adopt the [operations handbook](docs/argus-2/public-o
    cd ~/Scout-App-Updated  # replace with your actual repository location
    mkdir -p ~/.local/share/scout-app
    chmod 700 ~/.local/share/scout-app
-   # The app folder was called Clasue-scout-app before version 5.17.1.
+   # The app folder was called Clasue-scout-app before version 5.17.2.
    for old_database in Argus/db.json Clasue-scout-app/db.json; do
      if [ -f "$old_database" ] && [ ! -f ~/.local/share/scout-app/db.json ]; then
        cp "$old_database" ~/.local/share/scout-app/db.json
