@@ -48,6 +48,10 @@ try {
   assert.equal(await page.locator('.guided').count(),0);
   const button=name=>page.getByRole('button',{name,exact:true});
   for(const label of ['Help','Replay tour','Find my match','Back','Skip'])await button(label).click();
+  for(const label of ['Help','Replay tour','Find my match','Start practice report','Add one piece','Add one piece'])await button(label).click();
+  await page.getByText('2 pieces scored',{exact:true}).waitFor();
+  await page.getByText('Tour · 4 of 10',{exact:true}).waitFor();
+  await button('Skip').click();
   for(const label of ['Scout a match','Compare teams','Open pit display','Find my match']){
     await button(label).click();
     await page.locator('#product-preview summary').last().click();
