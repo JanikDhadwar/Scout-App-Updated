@@ -152,6 +152,12 @@ Settings are in `/etc/scout-app.env`. For branch/port changes, rerun the install
 with the desired variables so the web service and updater agree. Rerun the
 installer after changing your Node installation path or updating service setup.
 
+## Remote access and online status
+
+To reach the server from anywhere, see whether it is online and get a message when it goes down, set up the [server monitor](docs/argus-2/server-monitor.md).
+
+To update the server without going through GitHub, use [private deployment](docs/argus-2/private-deploy.md).
+
 ## Data and access
 
 Live data is at `~/.local/share/scout-app/db.json` for the installation user,
