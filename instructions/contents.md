@@ -15,6 +15,7 @@ Choose a topic:
 - [Alliance strategy](alliance-strategy.md)
 - [Notes and photos](notes-and-photos.md)
 - [Reminders](reminders.md)
+- [Themes](themes.md)
 - [Offline and sync](offline-and-sync.md)
 - [Troubleshooting](troubleshooting.md)
 - [Match intelligence](match-intelligence.md)

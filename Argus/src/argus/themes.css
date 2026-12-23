@@ -1,0 +1,57 @@
+/* Every color in the app comes from these tokens. A theme (data-theme) sets the
+   surfaces and an accent (data-accent) sets the action and link colors. The red
+   and blue alliance tokens belong to the theme, never to the accent, so a robot's
+   alliance reads the same whichever accent someone picks. */
+:root{color-scheme:dark;
+ --a-bg:#0b1018;--a-sidebar:#101722;--a-surface:#151d29;--a-raised:#1c2736;--a-button:#1b2738;--a-hover:#28394e;
+ --a-border:#2c3a4e;--a-border-soft:#263342;--a-line-strong:#41516b;--a-grid:#34445d;
+ --a-text:#f2f5fa;--a-muted:#a7b5c8;--a-dim:#c5cad3;--a-on-primary:#fff;
+ --a-danger:#ffabb2;--a-danger-bg:#3c222c;--a-danger-line:#845160;
+ --a-good:#80ddb9;--a-good-bg:#12332d;--a-good-line:#315c59;
+ --a-warn:#f4ce68;--a-warn-bg:#292417;--a-warn-line:#b78d43;--a-amber:#e9b777;--a-violet:#b7a3d5;
+ --a-info-bg:#1d2a40;--a-info-line:#45618a;--a-select-bg:#273956;--a-select-line:#5978aa;
+ --a-red:#f18b95;--a-red-bg:#6b2630;--a-red-fg:#ffd4d8;--a-red-line:#8b3944;--a-red-soft:#321e26;--a-red-soft-line:#61313c;
+ --a-blue:#9ebfff;--a-blue-bg:#1e386d;--a-blue-fg:#d3e3ff;--a-blue-line:#35538a;--a-blue-soft:#142841;--a-blue-soft-line:#2b466b;
+ --a-chart-1:#f39aa5;--a-chart-2:#6ad5c0;--a-chart-3:#dfbd7c;--a-chart-4:#dba8cd;
+ --a-scrim:#020611b8;--a-shadow:#0008;
+ --a-primary:#c53645;--a-primary-hover:#b92d3b;--a-primary-line:#ed8792;--a-accent:#ffb3bb;--a-mark:#ef8793;--a-tint:#40232d;--a-on-tint:#ffd1d6;
+ /* Names used by the older scouting and management pages. */
+ --text:var(--a-text);--muted:var(--a-muted);--line:var(--a-border);--panel:var(--a-surface);--bg:var(--a-bg);--raised:var(--a-raised);--accent:var(--a-accent);--action:var(--a-primary);--action-hover:var(--a-primary-hover);--accent-tint:var(--a-tint)}
+.argus-app{--a-border:var(--a-border-soft)}
+
+:root[data-theme=black]{
+ --a-bg:#000;--a-sidebar:#000;--a-surface:#0b0d11;--a-raised:#171b22;--a-button:#14181f;--a-hover:#232a35;
+ --a-border:#272d37;--a-border-soft:#232933;--a-line-strong:#465061;--a-grid:#2b323d;
+ --a-info-bg:#101a2b;--a-select-bg:#1b2b45;--a-red-soft:#240f15;--a-blue-soft:#0a1b30;--a-scrim:#000c}
+
+:root[data-theme=light]{color-scheme:light;
+ --a-bg:#f3f5f9;--a-sidebar:#fff;--a-surface:#fff;--a-raised:#e9edf4;--a-button:#f4f6fa;--a-hover:#e2e8f1;
+ --a-border:#d3dae5;--a-border-soft:#d9dfe9;--a-line-strong:#8492a8;--a-grid:#d3dae5;
+ --a-text:#141c28;--a-muted:#4f5e74;--a-dim:#3a485c;
+ --a-danger:#a21b2b;--a-danger-bg:#fdeaec;--a-danger-line:#d98b95;
+ --a-good:#14613c;--a-good-bg:#dff3e8;--a-good-line:#8cc7a5;
+ --a-warn:#755000;--a-warn-bg:#fff4d9;--a-warn-line:#d0a13c;--a-amber:#874d00;--a-violet:#6b4fa0;
+ --a-info-bg:#eaf1fd;--a-info-line:#a9c0e6;--a-select-bg:#dfe9fb;--a-select-line:#7d9fd6;
+ --a-red:#a51f30;--a-red-bg:#f9d3d8;--a-red-fg:#7c1524;--a-red-line:#dd8b96;--a-red-soft:#fdeef0;--a-red-soft-line:#efc2c8;
+ --a-blue:#1f4fae;--a-blue-bg:#d3e1fd;--a-blue-fg:#173f8f;--a-blue-line:#88aaea;--a-blue-soft:#edf3ff;--a-blue-soft-line:#bfd2f6;
+ --a-chart-1:#c94a5a;--a-chart-2:#14866f;--a-chart-3:#a06c12;--a-chart-4:#a3569a;
+ --a-scrim:#10182880;--a-shadow:#10182833;
+ --a-primary-line:#a82836;--a-accent:#a51f30;--a-mark:#c53645;--a-tint:#fbe3e6;--a-on-tint:#8b1a27}
+
+:root[data-accent=orange]{--a-primary:#b34a0a;--a-primary-hover:#9f4108;--a-primary-line:#f0935a;--a-accent:#ffbf94;--a-mark:#f0935a;--a-tint:#3d2718;--a-on-tint:#ffd9bf}
+:root[data-accent=green]{--a-primary:#1f7a4d;--a-primary-hover:#1a6a42;--a-primary-line:#5fc492;--a-accent:#97e3bb;--a-mark:#5fc492;--a-tint:#163427;--a-on-tint:#c4f2d8}
+:root[data-accent=purple]{--a-primary:#7a4fd0;--a-primary-hover:#6b42bd;--a-primary-line:#ae90f0;--a-accent:#cdb8ff;--a-mark:#ae90f0;--a-tint:#2e2550;--a-on-tint:#e2d6ff}
+:root[data-theme=light][data-accent=orange]{--a-primary-line:#953c06;--a-accent:#963b05;--a-mark:#b34a0a;--a-tint:#fde8da;--a-on-tint:#7e3204}
+:root[data-theme=light][data-accent=green]{--a-primary-line:#17623c;--a-accent:#17623c;--a-mark:#1f7a4d;--a-tint:#dcf3e6;--a-on-tint:#12532f}
+:root[data-theme=light][data-accent=purple]{--a-primary-line:#6239b4;--a-accent:#6239b4;--a-mark:#7a4fd0;--a-tint:#ebe4fb;--a-on-tint:#4f2a98}
+
+/* Settings picker. */
+.a-panel .a-theme-options{border:0;margin:0;padding:0;min-width:0;display:flex;flex-wrap:wrap;gap:8px}.a-panel .a-theme-options legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:500}
+.a-theme-option{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px 8px 10px;border:1px solid var(--a-line-strong);border-radius:5px;background:var(--a-button);cursor:pointer}
+.a-theme-option:hover{background:var(--a-hover)}
+.a-theme-option:has(input:checked){background:var(--a-tint);border-color:var(--a-primary-line);color:var(--a-on-tint)}
+.a-theme-option:has(input:focus-visible){outline:2px solid var(--a-accent);outline-offset:3px}
+.a-theme-option input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.a-swatch{width:22px;height:22px;border-radius:50%;border:1px solid var(--a-line-strong);flex-shrink:0}
+.a-swatch-dark{background:#151d29}.a-swatch-light{background:#fff}.a-swatch-black{background:#000}.a-swatch-device{background:linear-gradient(90deg,#fff 50%,#151d29 50%)}
+.a-swatch-red{background:#c53645}.a-swatch-orange{background:#b34a0a}.a-swatch-green{background:#1f7a4d}.a-swatch-purple{background:#7a4fd0}

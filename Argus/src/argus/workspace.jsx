@@ -41,6 +41,7 @@ import "./workspace.css";
 import './upgrade.css';
 import './mobile-workspace.css';
 import { IntegrationSettings } from "./integration-settings.jsx";
+import ThemeSettings from './theme-settings.jsx';
 import AccountSecurity from './account-security.jsx';
 import {Match13Settings} from './match13.jsx';
 import { APP_VERSION } from "../app-version.js";
@@ -723,6 +724,7 @@ export default function ArgusWorkspace({
           <a className="a-button" href="#/welcome">About Argus</a>
         </header>
         <PhoneSection label="Event, team and device tools"><nav className="a-tool-list" aria-label="Settings tools">{utilityDestinations.filter(([key])=>key!=='settings'&&canSeeDestination(key,role)).map(([key,label])=><a key={key} className="a-button" href={`#/${key}`}>{label}</a>)}</nav></PhoneSection>
+        <PhoneSection label="Theme"><ThemeSettings/></PhoneSection>
         <PhoneSection label="Username, password and sign-in"><AccountSecurity api={api} user={user} onUserUpdate={onUserUpdate} workspace={workspace} role={role} onWorkspaceUpdate={onWorkspaceUpdate}/></PhoneSection>
         <PhoneSection label="Event data connection"><IntegrationSettings api={api} workspaceId={workspace.id} role={role} /></PhoneSection>
         <PhoneSection label="Match13 connection"><Match13Settings api={api} workspaceId={workspace.id} role={role}/></PhoneSection>
