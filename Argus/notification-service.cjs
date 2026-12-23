@@ -6,6 +6,7 @@ const { rows, reject, requireMember, activeMember } = require('./domain.cjs');
 const { activeEvent } = require('./event-transition.cjs');
 const { viewPlan } = require('./assignment-service.cjs');
 const { isCompleted, matchLabel } = require('./src/argus/workspace-model.js');
+const HOUR = 3600000, NEWS_WINDOW = 12 * HOUR, SETTLE = 60000;
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 function validSubscription(value) {
@@ -33,12 +34,29 @@ function createPrivatePush(filename) {
       write(value); return id;
     },
     remove(id, userId) { const value = read(); value.subscriptions = value.subscriptions.filter(s => !(s.id === id && (!userId || s.user_id === userId))); write(value); },
-    async send(record, message) { const vapid = keys(); return webpush.sendNotification(record.subscription, JSON.stringify(message), { TTL: 60, timeout: 8000, vapidDetails: { subject: process.env.ARGUS_PUBLIC_URL || 'https://6390scout.app', publicKey: vapid.publicKey, privateKey: vapid.privateKey } }); },
+    // A sleeping phone receives the push when it wakes, so keep it queued until the
+    // alert is no longer useful. High urgency lets Android deliver during Doze.
+    async send(record, message, ttlMs = 60000) { const vapid = keys(); return webpush.sendNotification(record.subscription, JSON.stringify(message), { TTL: Math.max(60, Math.floor(ttlMs / 1000)), urgency: 'high', timeout: 8000, vapidDetails: { subject: process.env.ARGUS_PUBLIC_URL || 'https://6390scout.app', publicKey: vapid.publicKey, privateKey: vapid.privateKey } }); },
   };
 }
 function localTime(now, timezone = 'UTC') {
   try { const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(p => [p.type, p.value])); return { date: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour) }; }
   catch { return localTime(now, 'UTC'); }
+}
+// Lock-screen text says what happened but never names a robot or a person.
+function pushText(reminder, timezone) {
+  if (reminder.kind === 'match') {
+    let time = '';
+    try { if (timezone) time = ` around ${new Intl.DateTimeFormat('en-US', { timeZone: timezone, hour: 'numeric', minute: '2-digit' }).format(reminder.expires)}`; } catch { /* Omit an invalid timezone. */ }
+    return { title: 'Your match is coming up', body: `${reminder.match_label} starts${time || ' soon'}. Open Argus to see your robot.` };
+  }
+  return {
+    assignment: { title: 'Your assignments changed', body: 'Open Argus to see which teams you are scouting.' },
+    news: { title: 'New team news', body: 'Your scouting lead posted an update. Open Argus to read it.' },
+    handoff: { title: 'Match handoff update', body: 'Open Argus to review the handoff.' },
+    pit: { title: 'Pit scouting still needed', body: 'Open Argus to see your unfinished pit reports.' },
+    conflict: { title: 'You have two robots in one match', body: 'Open Argus to request coverage.' },
+  }[reminder.kind] || { title: 'Argus scouting update', body: 'Open Argus to review your assignments or handoffs.' };
 }
 function remindersFor(db, teamId, userId, now = Date.now()) {
   const event = activeEvent(db, teamId); if (!event || !activeMember(db, userId, teamId)) return [];
@@ -56,7 +74,22 @@ function remindersFor(db, teamId, userId, now = Date.now()) {
   for (const duty of duties.filter(d => d.report_kind !== 'pit')) {
     const match = event.matches?.find(m => m.key === duty.match_key), start = Number(match?.predicted_time || match?.time) * 1000;
     if (isCompleted(match) || !Number.isFinite(start) || start <= now) continue;
-    result.push({ key: `match:${duty.id}:${duty.scout_user_id}`, kind: 'match', title: 'Upcoming assigned match', text: `Team ${duty.team_number} · ${matchLabel(match)}`, route: `/matches/${encodeURIComponent(duty.match_key)}`, due: start - 300000, expires: start, push: !quiet && preference.match_reminders !== false });
+    result.push({ key: `match:${duty.id}:${duty.scout_user_id}`, kind: 'match', title: 'Upcoming assigned match', text: `Team ${duty.team_number} · ${matchLabel(match)}`, route: `/matches/${encodeURIComponent(duty.match_key)}`, match_label: matchLabel(match), due: start - 300000, expires: start, push: !quiet && preference.match_reminders !== false });
+  }
+  // Coordinators often make several edits in a row. The key follows the newest
+  // change, so a burst becomes one alert once it has settled for a minute.
+  const changes = rows(db, 'responsibility_history').filter(h => h.team_id === teamId && h.event_key === event.event_key && h.source !== 'handoff' && h.actor_id !== userId && [h.to_user_id, h.from_user_id].includes(userId) && Date.parse(h.created_at) + NEWS_WINDOW > now);
+  const change = changes.at(-1);
+  if (change) {
+    const teams = [...new Set(duties.map(d => Number(d.team_number)))].sort((a, b) => a - b), changed = Date.parse(change.created_at);
+    result.push({ key: `assignment:${change.id}`, kind: 'assignment', title: 'Your assignments changed', text: teams.length ? `You are now scouting ${teams.length === 1 ? 'team' : 'teams'} ${teams.join(', ')}.` : 'You have no unfinished assignments right now.', route: '/assignments', due: changed + SETTLE, expires: changed + NEWS_WINDOW, push: !quiet && preference.assignment_reminders !== false });
+  }
+  const username = rows(db, 'users').find(u => u.id === userId)?.username;
+  for (const post of rows(db, 'announcements').filter(a => a.team_id === teamId && a.author !== username)) {
+    const posted = Date.parse(post.created_at);
+    // The posting device sets this time, so ignore clocks that are far ahead.
+    if (!(posted + NEWS_WINDOW > now) || posted > now + HOUR) continue;
+    result.push({ key: `news:${post.id}`, kind: 'news', title: 'Team news', text: String(post.title || 'New update').slice(0, 200), route: '/news', due: Math.min(posted, now), expires: posted + NEWS_WINDOW, push: !quiet && preference.news_reminders !== false });
   }
   const pits = duties.filter(d => d.report_kind === 'pit');
   if (pits.length && time.hour >= 9 && time.hour < 22) result.push({ key: `pit:${event.id}:${userId}:${time.date}`, kind: 'pit', title: 'Pit scouting still needed', text: `${pits.length} pit reports await server confirmation.`, route: '/assignments', due: now, expires: now + 3600000, push: !quiet && preference.pit_reminders !== false });
@@ -102,9 +135,9 @@ function createScheduler({ readDB, writeDB, push }) {
         if (!reminder.push || !subscriptions.length) continue;
         job.attempts++; job.retry_at = now + 60000; writeDB(current);
         let failed = false;
+        const text = pushText(reminder, rows(current, 'user_preferences').find(p => p.team_id === job.team_id && p.user_id === job.user_id)?.timezone);
         for (const record of subscriptions) {
-          // Push lock-screen content intentionally contains no robot data or personal names.
-          try { await push.send(record, { title: 'Argus scouting update', body: 'Open Argus to review your assignments or handoffs.', tag: job.id, route: reminder.route }); }
+          try { await push.send(record, { ...text, tag: job.id, route: reminder.route }, reminder.expires - now); }
           catch (error) { if ([404, 410].includes(error.statusCode)) push.remove(record.id); else failed = true; }
         }
         const latest = readDB(), saved = rows(latest, 'notification_jobs').find(j => j.id === job.id);
@@ -136,7 +169,25 @@ function registerNotificationRoutes(app, { readDB, writeDB, dbFile }) {
   app.post('/api/push/unsubscribe', (req, res, next) => {
     try { requireMember(readDB(), req.user.id, req.body?.team_id); if (typeof req.body?.id !== 'string') reject('Subscription ID required.', 400); push.remove(req.body.id, req.user.id); res.json({ ok: true }); } catch (e) { next(e); }
   });
+  const lastTest = new Map();
+  app.post('/api/push/test', async (req, res, next) => {
+    try {
+      requireMember(readDB(), req.user.id, req.body?.team_id);
+      const record = push.subscriptions(req.user.id, req.body.team_id).find(s => s.id === req.body.id);
+      if (!record) return res.status(404).json({ error: 'Turn on alerts on this device first.' });
+      const now = Date.now();
+      if (now - (lastTest.get(req.user.id) || 0) < 10000) return res.status(429).json({ error: 'Wait a few seconds before sending another test.' });
+      if (lastTest.size > 1000) lastTest.clear();
+      lastTest.set(req.user.id, now);
+      try { await push.send(record, { title: 'Argus alerts are working', body: 'You will get match and assignment alerts on this device.', tag: 'argus-test', route: '/reminders' }); }
+      catch (error) {
+        if ([404, 410].includes(error.statusCode)) { push.remove(record.id); return res.status(409).json({ error: 'This device stopped accepting alerts. Turn them on again.' }); }
+        return res.status(502).json({ error: 'The phone alert service could not be reached. Try again shortly.' });
+      }
+      res.json({ ok: true });
+    } catch (e) { next(e); }
+  });
   const interval = setInterval(() => { tick().catch(() => console.error('Argus reminder scheduler failed; jobs remain saved for retry.')); }, 30000); interval.unref();
   return { tick };
 }
-module.exports = { validSubscription, remindersFor, prepareJobs, createScheduler, registerNotificationRoutes };
+module.exports = { validSubscription, createPrivatePush, pushText, remindersFor, prepareJobs, createScheduler, registerNotificationRoutes };

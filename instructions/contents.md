@@ -14,7 +14,7 @@ Choose a topic:
 - [Team statistics and presentations](ai-analysis.md)
 - [Alliance strategy](alliance-strategy.md)
 - [Notes and photos](notes-and-photos.md)
-- [Reminders](reminders.md)
+- [Notifications](reminders.md)
 - [Offline and sync](offline-and-sync.md)
 - [Troubleshooting](troubleshooting.md)
 - [Match intelligence](match-intelligence.md)
