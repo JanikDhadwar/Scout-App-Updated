@@ -170,10 +170,11 @@ function registerUpgradeRoutes(app, { readDB, writeDB, verifyPassword, sessions,
     if (body.guide_dismissed !== undefined && typeof body.guide_dismissed !== 'boolean') reject('Invalid guide preference.', 400);
     const old = rows(db, 'user_preferences').find(p => p.team_id === body.team_id && p.user_id === req.user.id);
     if(body.timezone!==undefined){try{if(typeof body.timezone!=='string'||body.timezone.length>100)throw Error();new Intl.DateTimeFormat('en',{timeZone:body.timezone}).format();}catch{reject('Choose a valid timezone.',400);}}
-    for(const key of ['match_reminders','pit_reminders'])if(body[key]!==undefined&&typeof body[key]!=='boolean')reject('Invalid reminder setting.',400);
+    for(const key of ['match_reminders','pit_reminders','assignment_reminders','news_reminders'])if(body[key]!==undefined&&typeof body[key]!=='boolean')reject('Invalid reminder setting.',400);
     const row = { ...old, id: old?.id || randomUUID(), team_id: body.team_id, user_id: req.user.id,
       available: body.available ?? old?.available ?? true, guide_dismissed: body.guide_dismissed ?? old?.guide_dismissed ?? false,
-      timezone:body.timezone||old?.timezone||'UTC',match_reminders:body.match_reminders??old?.match_reminders??true,pit_reminders:body.pit_reminders??old?.pit_reminders??true };
+      timezone:body.timezone||old?.timezone||'UTC',match_reminders:body.match_reminders??old?.match_reminders??true,pit_reminders:body.pit_reminders??old?.pit_reminders??true,
+      assignment_reminders:body.assignment_reminders??old?.assignment_reminders??true,news_reminders:body.news_reminders??old?.news_reminders??true };
     db.user_preferences = [...rows(db, 'user_preferences').filter(p => p.id !== old?.id), row]; writeDB(db); return row;
   });
 }

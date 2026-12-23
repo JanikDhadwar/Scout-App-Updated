@@ -1,11 +1,20 @@
-# Assignment reminders
+# Notifications
 
-Open Assignments to see next duties and conflicts. The handoff inbox displays incoming requests and status changes while Argus is open.
+Argus can alert your phone or computer even when it is closed. Open More → Notifications on a phone, or Settings → Notifications and availability on a computer, and choose Turn on alerts. Choose Send a test alert to check that it arrives.
 
-An upload queue is not a notification delivery guarantee. Phone sleep, lost connectivity, denied notification permission or expired requests can delay alerts. Always review assignments before a match.
+On iPhone and iPad, first tap Share, then Add to Home Screen, and open Argus from there. Alerts need a secure (HTTPS) address and your permission. Argus never asks for permission until you choose Turn on alerts. Turn on each device you use; turning one off leaves the others on.
 
-Open Settings → Reminders for the in-app inbox, availability, routine reminders and optional push. Push requires HTTPS and browser permission; iPhones may require installing Argus on the Home Screen. No permission prompt appears until you choose Enable. Disabling stops this device's workspace subscription.
+You can be alerted when:
 
-Routine reminders include an upcoming match, a daily incomplete-pit reminder and conflicts. Routine push is quiet from 22:00 to 07:00 in your configured timezone. Handoff status alerts remain time-sensitive. Repeated reminders are deduplicated and delivery retries are bounded. Delivery never accepts a handoff or changes responsibility. Request coverage in time for the recipient to open Argus and accept.
+- a match you are scouting starts in about five minutes
+- your teams or matches change (several edits in a row send one alert, about a minute after the last)
+- your team posts news
+- someone sends or answers a match handoff
+- two of your robots are in the same match
+- pit scouting is unfinished, once a day
+
+Choose which of these you want on the same page. Your own edits and posts do not alert you. Alerts wait between 10 PM and 7 AM in your device's timezone, except handoffs. Lock-screen text never includes team numbers or names.
+
+Alerts can be late or missing if a phone is off, offline or in Do Not Disturb. Match alerts use the latest schedule Argus downloaded, which updates while someone on the team has Argus open. Always review Assignments before a match. An alert never accepts a handoff or changes who is responsible.
 
 [Back to contents](contents.md)

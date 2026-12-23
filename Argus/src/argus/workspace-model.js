@@ -8,7 +8,7 @@ export const destinations = [
   ["practice", "Practice"],
   ["help", "Help"],
   ["history", "Event history"],
-  ["reminders", "Reminders"],
+  ["reminders", "Notifications"],
   ["admin", "Admin control centre"],
   ["strategy", "Alliance selection"],
   ["display", "Pit display"],
@@ -58,14 +58,14 @@ export const utilityDestinations = [
   ['matches', 'Match schedule'], ['strategy', 'Alliance selection'],
   ['display', 'Pit display'], ['reports', 'Reports and export'],
   ['events', 'Event setup'], ['sync', 'Device and sync'],
-  ['reminders', 'Reminders'], ['news', 'Team news'],
+  ['reminders', 'Notifications'], ['news', 'Team news'],
   ['history', 'Event history'], ['practice', 'Practice scouting'],
   ['admin', 'Admin'], ['settings', 'Settings'], ['help', 'Help'],
 ];
 // Phone More menu: grouped by when a scout needs it, without repeating the bottom bar.
 export const moreGroups = [
   ['At the event', [['pit', 'Pit scouting'], ['strategy', 'Alliance selection'], ['display', 'Pit display'], ['reports', 'Reports and export']]],
-  ['For you', [['reminders', 'Reminders'], ['practice', 'Practice scouting'], ['news', 'Team news'], ['sync', 'Device and sync']]],
+  ['For you', [['reminders', 'Notifications'], ['practice', 'Practice scouting'], ['news', 'Team news'], ['sync', 'Device and sync']]],
   ['Team and app', [['settings', 'Settings'], ['admin', 'Admin'], ['events', 'Event setup'], ['history', 'Event history'], ['help', 'Help']]],
 ];
 export const canSeeDestination = (key, role) => key !== 'admin' || ['owner', 'admin'].includes(role);

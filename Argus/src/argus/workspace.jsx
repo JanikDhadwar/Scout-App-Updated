@@ -47,7 +47,7 @@ import { APP_VERSION } from "../app-version.js";
 import { EventTransition } from "./event-transition.jsx";
 import { HandoffInbox } from "./match-handoffs.jsx";
 import { Walkthrough } from './walkthrough.jsx';
-import ReminderSettings, { ReminderInbox } from './reminders.jsx';
+import ReminderSettings, { AlertPrompt, ReminderInbox } from './reminders.jsx';
 import { OwnershipInbox } from './ownership-inbox.jsx';
 const Strategy = lazy(() => import("./strategy.jsx"));
 const AssignmentHub = lazy(() => import('./assignment-hub.jsx'));
@@ -749,7 +749,7 @@ export default function ArgusWorkspace({
             <a className="a-button a-wide-only" href="#/events">Events and history</a>
             <a className="a-button a-wide-only" href="#/history">Browse event history</a>
             <a className="a-button a-wide-only" href="#/help">Help and guide</a>
-            <a className="a-button a-wide-only" href="#/reminders">Reminders and availability</a>
+            <a className="a-button a-wide-only" href="#/reminders">Notifications and availability</a>
             {['owner','admin'].includes(role)&&<a className="a-button a-wide-only" href="#/admin">Admin control centre</a>}
             {role === "owner" && (
               <a className="a-button" href="#/manage">
@@ -969,6 +969,7 @@ export default function ArgusWorkspace({
           />
           <Walkthrough key={`${user.id}:${workspace.id}`} user={user} workspace={workspace} role={role} api={api} section={section}/>
           {['dashboard','settings'].includes(section)&&<OwnershipInbox api={api} workspace={workspace} user={user}/>}
+          {!loading&&['dashboard','assignments'].includes(section)&&<AlertPrompt key={`${user.id}:${workspace.id}:alerts`} api={api} workspace={workspace} user={user}/>}
           {['dashboard','assignments','reminders'].includes(section)&&<ReminderInbox api={api} workspace={workspace} navigate={navigate}/>}
           {needRefresh && (
             <div className="a-notice a-row" role="status">
