@@ -45,6 +45,8 @@ try {
       await page.goto(`${baseURL}/#${destination}`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: heading, exact: true }).waitFor();
       await audit(name, width);
+      // An unanswered invite stays pending in this tab, so decline it before the next page.
+      if (name === 'invite-signup') await page.getByRole('button', { name: 'Do not join this team', exact: true }).click();
     }
   }
   await page.goto(`${baseURL}/#/login`, { waitUntil: 'networkidle' });
