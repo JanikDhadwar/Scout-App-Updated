@@ -335,6 +335,39 @@ try {
    await live.getByRole('region',{name:'Match schedule',exact:true}).getByText('Completed',{exact:true}).waitFor({timeout:45000});assert.ok(calls>0&&announcedCalls>0,'An automatic official refresh, not an unrelated old Completed row, published the result');
   }finally{await liveContext.close();}
  });
+ await check('team QR invite carries the join code through sign-up, sign-in and an existing session',async()=>{
+  const ownerContext=await browser.newContext({viewport:{width:390,height:844}}),owner=await ownerContext.newPage();diagnostics(owner);
+  const scoutContext=await browser.newContext({viewport:{width:390,height:844}}),scout=await scoutContext.newPage();diagnostics(scout);
+  try{
+   await login(owner,'qa_owner');await route('/admin?tab=members',owner);await owner.getByRole('img',{name:'QR code to join team 6390',exact:true}).waitFor();
+   const link=await owner.getByLabel('Join link',{exact:true}).inputValue();assert.equal(new URL(link).pathname+new URL(link).search,'/','The code stays in the fragment');
+   for(const width of widths){await owner.setViewportSize({width,height:1000});assert.ok(await owner.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await owner.screenshot({path:path.join(artifacts,`team-invite-${width}.png`),fullPage:true});}
+   const [image]=await Promise.all([owner.waitForEvent('download'),owner.getByRole('button',{name:'Download QR code',exact:true}).click()]);assert.equal(image.suggestedFilename(),'argus-join-team-6390.png');await image.saveAs(path.join(artifacts,'team-invite.png'));
+   // A new scout: the invite survives a reload, and the code leaves the address bar.
+   await scout.goto(link,{waitUntil:'networkidle'});await scout.getByText('You are joining team 6390.',{exact:true}).waitFor();assert.equal(await scout.evaluate(()=>location.hash),'#/signup');
+   await scout.reload({waitUntil:'networkidle'});await scout.getByText('You are joining team 6390.',{exact:true}).waitFor();
+   for(const width of widths){await scout.setViewportSize({width,height:1000});assert.ok(await scout.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await scout.screenshot({path:path.join(artifacts,`invite-signup-${width}.png`),fullPage:true});}
+   await scout.setViewportSize({width:390,height:844});await scout.getByLabel('Username',{exact:true}).fill('qa_invited');await scout.getByLabel('Password',{exact:true}).fill('ArgusQA2026!');await scout.getByRole('button',{name:'Create account and join',exact:true}).click();await scout.locator('.argus-app').waitFor();
+   const rows=async()=>(await api(scout,'/memberships')).data.filter(row=>row.username==='qa_invited');assert.deepEqual((await rows()).map(row=>row.role),['member']);
+   assert.equal(await scout.evaluate(()=>sessionStorage.length),0);
+   await route('/admin?tab=members',scout);assert.equal(await scout.getByRole('img',{name:/QR code/}).count(),0);
+   // Already a member, then a replaced code, then signing in through a link.
+   await scout.goto(link);await scout.reload({waitUntil:'networkidle'});await scout.getByRole('heading',{name:'You are already in team 6390',exact:true}).waitFor();await scout.getByRole('button',{name:'Open team',exact:true}).click();await scout.locator('.argus-app').waitFor();
+   await api(scout,'/auth/logout','POST',{});
+   // The session ended elsewhere: the invite must lead to signing in, not the welcome page.
+   await scout.goto(link.replace(/code=.*/,'code=OLDCODE'));await scout.reload({waitUntil:'networkidle'});await scout.getByText('You are joining team 6390.',{exact:true}).waitFor();await scout.getByRole('button',{name:'Sign in',exact:true}).click();
+   await scout.getByLabel('Username',{exact:true}).fill('qa_invited');await scout.getByLabel('Password',{exact:true}).fill('ArgusQA2026!');await scout.getByRole('button',{name:'Sign in and join',exact:true}).click();
+   await scout.getByText('This invitation no longer works. Ask your team owner for the current QR code.',{exact:true}).waitFor();await scout.screenshot({path:path.join(artifacts,'invite-replaced-390.png'),fullPage:true});
+   await scout.getByRole('button',{name:'Not now',exact:true}).click();await scout.locator('.argus-app').waitFor();assert.equal((await rows()).length,1);
+   await scout.goto(link.replace(/&code=.*/,''));await scout.getByRole('heading',{name:'This join link is incomplete',exact:true}).waitFor();await scout.getByRole('button',{name:'Continue to Argus',exact:true}).click();await scout.locator('.argus-app').waitFor();
+   // A new team sees its QR code at once; its signed-in owner can then accept another invite.
+   await api(scout,'/auth/logout','POST',{});await scout.reload({waitUntil:'networkidle'});await scout.goto(`${baseURL}/#/signup`);await scout.getByLabel('Username',{exact:true}).fill('qa_founder');await scout.getByLabel('Password',{exact:true}).fill('ArgusQA2026!');await scout.locator('.auth-submit').click();
+   await scout.getByRole('button',{name:'Create team',exact:true}).click();await scout.getByPlaceholder('e.g. 4027').fill('9001');await scout.getByPlaceholder('e.g. Tidal Force').fill('QA founders');await scout.getByRole('button',{name:/CREATE TEAM/}).click();
+   await scout.getByRole('img',{name:'QR code to join team 9001',exact:true}).waitFor();assert.ok(await scout.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await scout.screenshot({path:path.join(artifacts,'team-created-390.png'),fullPage:true});await scout.getByRole('button',{name:'Open team',exact:true}).click();await scout.locator('.argus-app').waitFor();
+   await scout.goto(link);await scout.getByRole('heading',{name:'Join team 6390?',exact:true}).waitFor();await scout.screenshot({path:path.join(artifacts,'invite-switch-390.png'),fullPage:true});await scout.getByRole('button',{name:'Join team 6390',exact:true}).click();await scout.locator('.argus-app').waitFor();
+   assert.deepEqual((await api(scout,'/memberships')).data.filter(row=>row.username==='qa_founder').map(row=>row.role).sort(),['member','owner']);
+  }catch(error){await scout.screenshot({path:path.join(artifacts,'team-invite-failure.png'),fullPage:true}).catch(()=>{});throw error;}finally{await ownerContext.close();await scoutContext.close();}
+ });
  await check('account rename and recovery code reset work through the interface',async()=>{
   const accountContext=await browser.newContext({viewport:{width:390,height:844}}),account=await accountContext.newPage();
  diagnostics(account);

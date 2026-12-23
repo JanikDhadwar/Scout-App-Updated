@@ -12,6 +12,9 @@ import { ReportDrawing, ReportPhoto } from './report-media.jsx';
 import { Icon } from './ui-primitives.jsx';
 import ArgusWorkspace from './argus/workspace.jsx';
 import WelcomeScreen from './argus/welcome.jsx';
+import JoinPrompt from './argus/join-prompt.jsx';
+import TeamInvite from './argus/team-invite.jsx';
+import {captureInvite,clearInvite} from './argus/join-invite.js';
 import {QuestionHint,ScoutingReview,TemplateLibrary} from './argus/scouting-guidance.jsx';
 
 // ─── SERVER-BACKED DATABASE (db.json via Express) ────────────────────────────
@@ -95,9 +98,11 @@ export default function App() {
   const [user,setUser]=useState(null),[team,setTeam]=useState(null),[mem,setMem]=useState(null),[booting,setBooting]=useState(true);
   const [syncState,setSyncState]=useState(offline.getState());
   const [shellReady,setShellReady]=useState(!!navigator.serviceWorker?.controller);
-  const [publicRoute,setPublicRoute]=useState(window.location.hash);
+  // Capture first: it replaces a join link's hash with the sign-up route.
+  const [invite,setInvite]=useState(captureInvite),[inviteError,setInviteError]=useState('');
+  const [publicRoute,setPublicRoute]=useState(()=>window.location.hash);
   useEffect(()=>{
-    const changed=()=>setPublicRoute(window.location.hash);
+    const changed=()=>{setInvite(captureInvite());setInviteError('');setPublicRoute(window.location.hash);};
     window.addEventListener('hashchange',changed);
     return()=>window.removeEventListener('hashchange',changed);
   },[]);
@@ -150,7 +155,20 @@ export default function App() {
     check();const timer=setInterval(check,15000);window.addEventListener('online',check);document.addEventListener('visibilitychange',check);
     return()=>{stopped=true;clearInterval(timer);window.removeEventListener('online',check);document.removeEventListener('visibilitychange',check);};
   },[user,team]);
-  async function login(u){setUser(u);const memberships=(await idbAll('memberships')).filter(row=>row.user_id===u.id);if(memberships.length===1){const t=await idbGet('teams',memberships[0].team_id);if(t){await joinTeam(t,memberships[0],u);return;}}await saveSession(u,null,null);}
+  function dropInvite(){clearInvite();setInvite(null);setInviteError('');}
+  async function acceptInvite(u){
+    const result=await apiCall('POST','/auth/join-team',{number:invite.team,password:invite.code});
+    await joinTeam(result.team,result.mem,u);setUser(u);dropInvite();
+  }
+  const inviteFailure=error=>error.status===403?'This invitation no longer works. Ask your team owner for the current QR code.':error.message||'Could not join the team. Try again.';
+  async function login(u){
+    if(invite&&!invite.invalid){
+      try{await acceptInvite(u);return;}
+      catch(error){setInviteError(inviteFailure(error));setUser(u);await saveSession(u,null,null);return;}
+    }
+    await openAccount(u);
+  }
+  async function openAccount(u){setUser(u);const memberships=(await idbAll('memberships')).filter(row=>row.user_id===u.id);if(memberships.length===1){const t=await idbGet('teams',memberships[0].team_id);if(t){await joinTeam(t,memberships[0],u);return;}}await saveSession(u,null,null);}
   async function joinTeam(t,m,u=user){await offline.setScope({userId:u.id,teamId:t.id});setTeam(t);setMem(m);await saveSession(u,t,m);}
   async function clearSession(){await saveSession(null);await offline.setScope(null);setUser(null);setTeam(null);setMem(null);}
   async function logout(){try{await apiCall('POST','/auth/logout',{});await clearSession();}catch(error){alert(`Could not sign out: ${error.message}`);}}
@@ -177,15 +195,16 @@ export default function App() {
     catch(error){alert(`Update postponed. ${error.message}`);}
   }
   if(booting)return <div className="argus-boot" role="status">Opening ARGUS…</div>;
-  if(publicRoute==='#/welcome'||!user&&!['#/login','#/signup','#/reset-password'].includes(publicRoute))return <WelcomeScreen signedIn={!!user&&!!team}/>;
-  if(!user||!team)return <div className="scout-auth-shell" style={sx.page}><main id="account-main" tabIndex={-1} className="workspace-main">{!user?<AuthScreen key={publicRoute} initialMode={publicRoute==='#/signup'?'signup':'login'} onLogin={login}/>:<TeamScreen user={user} onJoin={joinTeam} onLogout={logout}/>}</main></div>;
+  if(invite&&(user||invite.invalid))return <div className="scout-auth-shell" style={sx.page}><main id="account-main" tabIndex={-1} className="workspace-main"><JoinPrompt key={`${invite.team}:${invite.code}`} invite={invite} user={user} team={team} error={inviteError} onJoin={async()=>{setInviteError('');try{await acceptInvite(user);}catch(error){if(error.status===401)await clearSession();else setInviteError(inviteFailure(error));}}} onDismiss={()=>{dropInvite();if(user&&!team)openAccount(user);}}/></main></div>;
+  if(publicRoute==='#/welcome'||!user&&!invite&&!['#/login','#/signup','#/reset-password'].includes(publicRoute))return <WelcomeScreen signedIn={!!user&&!!team}/>;
+  if(!user||!team)return <div className="scout-auth-shell" style={sx.page}><main id="account-main" tabIndex={-1} className="workspace-main">{!user?<AuthScreen key={publicRoute} initialMode={publicRoute==='#/signup'||invite&&publicRoute!=='#/login'?'signup':'login'} onLogin={login} inviteTeam={invite?.team} onDropInvite={dropInvite}/>:<TeamScreen user={user} onJoin={joinTeam} onLogout={logout}/>}</main></div>;
   const role=mem?.role||'member';
   const renderLegacy=(view,context={})=>view==='match'||view==='pit'?<FormsTab key={`${view}:${context.match_key||''}:${context.scouted_team||''}`} team={team} user={user} role={role} syncState={syncState} reportKind={view} context={context} onPending={()=>{offline.refresh();window.dispatchEvent(new Event('scout-report-saved'));}}/>:view==='news'?<AnnouncementsTab team={team} user={user} role={role}/>:view==='myteam'?<MyTeamTab key={context.event_key} team={team} eventKey={context.event_key}/>:view==='manage'?<ManageTab team={team} user={user} onTeamUpdate={t=>{setTeam(t);saveSession(user,t,mem);}} onRoleChange={refreshMem}/>:view==='sync'?<SyncPanel state={syncState} shellReady={shellReady} onClose={()=>{window.location.hash='/settings';}}/>:null;
   return <ArgusWorkspace key={`${user.id}:${team.id}:${role}`} workspace={team} user={user} role={role} onUserUpdate={async u=>{setUser(u);await saveSession(u,team,mem?{...mem,username:u.username}:mem);await offline.invalidateReadCache();}} onWorkspaceUpdate={t=>{setTeam(t);saveSession(user,t,mem);}} api={apiCall} syncState={syncState} shellReady={shellReady} renderLegacy={renderLegacy} onLogout={logout} onSwitchWorkspace={switchWorkspace} onLeaveWorkspace={leaveWorkspace} onArchive={archiveTeam} onDeactivate={deactivate} needRefresh={needRefresh} onUpdate={installUpdate}/>;
 }
 
 // ─── Auth Screen ──────────────────────────────────────────────────────────────
-function AuthScreen({ onLogin, initialMode='login' }) {
+function AuthScreen({ onLogin, initialMode='login', inviteTeam, onDropInvite }) {
   const [mode,setMode]=useState(window.location.hash==='#/reset-password'?'reset':initialMode);
   const [recoveryCode,setRecoveryCode]=useState('');
   const [notice,setNotice]=useState('');
@@ -213,7 +232,8 @@ function AuthScreen({ onLogin, initialMode='login' }) {
       <section className="auth-form-area" aria-label="Account access"><form className="auth-form-card" onSubmit={e=>{e.preventDefault();submit();}}>
         <a href="#/welcome">About Argus</a>
         <div className="auth-wordmark">Argus</div>
-        <h1 tabIndex={-1} ref={heading}>{mode==='mfa'?'Multi-factor authentication':mode==='reset'?'Reset password':mode==='login'?'Sign in':'Create an account'}</h1><p className="muted">{mode==='mfa'?'Enter the six-digit code from your authenticator, or one unused MFA recovery code.':mode==='reset'?'Use the recovery code you saved from Settings. Without a saved code, this form cannot recover your account.':mode==='login'?'Open your team scouting app.':'You can join your team after signing up. Save a recovery code from Settings after joining.'}</p>
+        <h1 tabIndex={-1} ref={heading}>{mode==='mfa'?'Multi-factor authentication':mode==='reset'?'Reset password':mode==='login'?'Sign in':'Create an account'}</h1><p className="muted">{mode==='mfa'?'Enter the six-digit code from your authenticator, or one unused MFA recovery code.':mode==='reset'?'Use the recovery code you saved from Settings. Without a saved code, this form cannot recover your account.':mode==='login'?'Open your team scouting app.':inviteTeam?'Save a recovery code from Settings after joining.':'You can join your team after signing up. Save a recovery code from Settings after joining.'}</p>
+        {inviteTeam&&<div className="a-help"><p><strong>You are joining team {inviteTeam}.</strong> {mode==='signup'?'Already have an account? Choose Sign in.':'You will join after signing in.'}</p><button type="button" className="a-button" onClick={onDropInvite}>Do not join this team</button></div>}
         {mode!=='mfa'&&<div className="auth-tabs" role="group" aria-label="Account options">
           {["login","signup"].map(m=><button key={m} type="button" aria-pressed={mode===m} onClick={()=>{setMode(m);setErr("");}}>
             {m==="login"?"Sign in":"Create account"}
@@ -227,7 +247,7 @@ function AuthScreen({ onLogin, initialMode='login' }) {
         <input id="scout-password" autoComplete={mode==="login" ? "current-password" : "new-password"} style={sx.inp} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••" />
         </>}
         {err && <div role="alert" style={sx.err}>{err}</div>}{notice&&<p role="status">{notice}</p>}
-        <button type="submit" className="primary-button auth-submit" disabled={busy}>{busy?'Please wait…':mode==='mfa'?'Verify and sign in':mode==='reset'?'Reset password':mode==='login'?'Sign in':'Create account'}</button>
+        <button type="submit" className="primary-button auth-submit" disabled={busy}>{busy?'Please wait…':mode==='mfa'?'Verify and sign in':mode==='reset'?'Reset password':mode==='login'?inviteTeam?'Sign in and join':'Sign in':inviteTeam?'Create account and join':'Create account'}</button>
         {mode==='login'&&<button type="button" className="a-button" onClick={()=>{setMode('reset');setErr('');setNotice('');setPassword('');}}>Forgot password?</button>}
       </form><span className="auth-footer">Argus {APP_VERSION} · Match and pit scouting</span></section>
     </div>
@@ -289,7 +309,8 @@ function TeamScreen({ user, onJoin, onLogout }) {
           <div style={{fontSize:28,fontWeight:700,color:C.green,letterSpacing:6}}>{created.team.password}</div>
           <div style={{fontSize:11,color:C.muted,marginTop:6}}>Share this with your scouters</div>
         </div>
-        <button style={sx.btn(C.green)} onClick={()=>onJoin(created.team,created.mem)}>Open team</button>
+        <TeamInvite workspace={created.team}/>
+        <button style={{...sx.btn(C.green),marginTop:16}} onClick={()=>onJoin(created.team,created.mem)}>Open team</button>
       </div>
     </div>
   );

@@ -41,10 +41,12 @@ async function route(destination, ready) {
 try {
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const [name, destination, heading] of [['welcome', '/', 'Practice scouting a match'], ['login', '/login', 'Sign in'], ['signup', '/signup', 'Create an account']]) {
+    for (const [name, destination, heading] of [['welcome', '/', 'Practice scouting a match'], ['login', '/login', 'Sign in'], ['signup', '/signup', 'Create an account'], ['invite-signup', '/join?team=6390&code=QA6390', 'Create an account']]) {
       await page.goto(`${baseURL}/#${destination}`, { waitUntil: 'networkidle' });
       await page.getByRole('heading', { name: heading, exact: true }).waitFor();
       await audit(name, width);
+      // An unanswered invite stays pending in this tab, so decline it before the next page.
+      if (name === 'invite-signup') await page.getByRole('button', { name: 'Do not join this team', exact: true }).click();
     }
   }
   await page.goto(`${baseURL}/#/login`, { waitUntil: 'networkidle' });
@@ -56,7 +58,7 @@ try {
     ['match-form', '/match?event_key=2026qa&match_key=2026qa_qm4&scouted_team=6390&form_id=qa-match-form&assignment_id=qa-assignment', () => page.getByRole('heading', { name: 'QA match report', exact: true }).waitFor()],
     ['pit-form', '/pit?form_id=qa-pit-form', () => page.getByRole('heading', { name: 'QA pit report', exact: true }).waitFor()],
     ['teams', '/teams'], ['team-profile', '/teams/254'], ['comparison', '/compare?teams=254,1678'],
-    ['admin', '/admin'], ['assignments', '/assignments'], ['strategy', '/strategy'],
+    ['admin', '/admin'], ['assignments', '/assignments'], ['admin-members', '/admin?tab=members'], ['strategy', '/strategy'],
     ['reports', '/reports'], ['help', '/help'], ['settings', '/settings'],
   ];
   for (const width of [1440, 390]) {

@@ -16,6 +16,7 @@ Reviewed/captured 2026-10-27:
 | filelist 1.0.6; jake 10.9.4 | Official matching version tags resolved to immutable commits; Apache-2.0 license plus original installed source copyright headers, including their original spelling. |
 | is-regexp 1.0.0 | Official v1.0.0 tag resolved to immutable commit; complete MIT notice. |
 | keyv 4.5.4 | Exact version-bump commit, matching package version and SHA-256 comparison of the installed src/index.js; full MIT notice retains Luke Childs and Jared Wray attribution. |
+| qrcode-generator 2.0.4 (captured 2026-12-23) | Exact npm gitHead's complete MIT license. |
 | natural-compare 1.4.0 | MIT declaration and copyright in the exact package README; full license captured from the author-hosted URL that README links. The URL is mutable; the captured snapshot is pinned by SHA-256 and is not represented as proof of its historical contents. |
 
 Updating a supplement requires checking the new package identity, published license declaration, source/version correspondence, relevant NOTICE files, and captured text. Record the new provenance and checksum. Do not edit copyright holders or fabricate a license grant merely to clear an inventory warning.

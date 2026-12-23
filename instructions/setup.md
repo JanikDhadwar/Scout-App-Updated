@@ -26,7 +26,9 @@ If you forget your password, choose Forgot password? on the sign-in screen. Ente
 
 To change your username, enter the new name and current password in Account security, then choose Change username. Your account ID, memberships, reports and assignments stay the same. Existing report attribution retains the name used when the report was created.
 
-Team owners can expand Team join code in Account security and choose Replace team join code after entering their current password. The old code stops working for new joins; existing members keep access. Share the new code privately. Manage existing members in Admin.
+To invite scouts, the team owner opens Admin → Members and shows the QR code under Invite scouts. Scouts scan it with their phone camera, then create an account or sign in, and they join the team without typing a code. The owner can also copy the join link or download the QR code as an image for a poster or slide. Anyone with the QR code or link can join as a Scouter.
+
+Team owners can expand Team join code in Account security and choose Replace team join code after entering their current password. The old code, link and QR code stop working for new joins; existing members keep access. Share the new code privately. Manage existing members in Admin.
 
 To browse submitted reports, open Teams → Reports and export. Choose View pit forms, View match forms or View all forms, then search for a team and open its forms. Legacy and unassigned reports remain accessible through the report scope and unassigned-report action.
 

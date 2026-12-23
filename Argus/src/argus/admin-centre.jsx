@@ -3,6 +3,7 @@ import { OwnershipManager } from './assignment-hub.jsx';
 import { matchLabel } from './workspace-model.js';
 import { Assignments as DutyEditor } from './operations.jsx';
 import { CoverageBoard } from './coverage-board.jsx';
+import TeamInvite from './team-invite.jsx';
 const adminSections=[['attention','Needs attention'],['members','Members'],['assignments','Assignments'],['reports','Forms and reports'],['sharing','Shared data'],['activity','Activity']];
 
 function Members({ data, workspace, user, role, api, onRefresh }) {
@@ -54,7 +55,7 @@ function Activity({ workspace, api, data }) {
 }
 
 export default function AdminCentre(props) {
-  const { event, role, api, data, onRefresh } = props;
+  const { event, role, api, data, workspace, onRefresh } = props;
   const [busy, setBusy] = useState(false);
   // A successful save advances sharing_revision and remounts the editable form.
   // Keep its confirmation outside that revision-keyed form, scoped to the event.
@@ -79,7 +80,7 @@ export default function AdminCentre(props) {
   if (!['owner', 'admin'].includes(role)) return <section className="a-panel"><h1>Administrator access required</h1><p>The backend also rejects protected requests.</p></section>;
   const name = id => (data.memberships || []).find(m => m.user_id === id)?.username || overview?.people?.find(p=>p.id===id)?.username || (id ? 'Former member — reassign' : 'Unassigned');
   return <div className="a-stack"><header><h1>Admin control centre</h1><p className="a-muted">{event?.event_name || 'Activate an event in Settings to review scouting progress.'}</p></header><nav className="a-admin-tabs" aria-label="Admin sections">{adminSections.map(([id, label]) => <button className="a-button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><label className="a-admin-section">Admin section<select aria-label="Admin section" className="a-input" value={tab} onChange={e=>setTab(e.target.value)}>{adminSections.map(([id,label])=><option value={id} key={id}>{label}</option>)}</select></label>{error && <p role="alert" className="a-danger">{error}</p>}
-    {tab === 'members' ? <Members {...props} onRefresh={refresh} /> : tab === 'reports' ? <Reports {...props} onRefresh={refresh} /> : tab === 'activity' ? <Activity {...props} /> : !event ? <section className="a-panel"><p>No active event.</p><a className="a-button" href="#/events">Manage events</a></section> : tab === 'assignments' ? <><OwnershipManager key={event.id} {...props} initialTeam={selectedTeam} onSaved={load} /><details className="a-panel a-disclosure"><summary>Adjust one-match or pit responsibility</summary><DutyEditor {...props} onRefresh={refresh}/></details></> : tab === 'sharing' ? <Sharing key={`${event.id}:${event.sharing_revision || 0}`} {...props} message={sharingNotice?.eventId===event.id?sharingNotice.message:''} setMessage={message=>setSharingNotice({eventId:event.id,message})} /> : <>
+    {tab === 'members' ? <>{role === 'owner' && workspace.password ? <div className="a-panel"><TeamInvite workspace={workspace} /></div> : <p className="a-muted">Only the team owner can see the QR code for inviting scouts.</p>}<Members {...props} onRefresh={refresh} /></> : tab === 'reports' ? <Reports {...props} onRefresh={refresh} /> : tab === 'activity' ? <Activity {...props} /> : !event ? <section className="a-panel"><p>No active event.</p><a className="a-button" href="#/events">Manage events</a></section> : tab === 'assignments' ? <><OwnershipManager key={event.id} {...props} initialTeam={selectedTeam} onSaved={load} /><details className="a-panel a-disclosure"><summary>Adjust one-match or pit responsibility</summary><DutyEditor {...props} onRefresh={refresh}/></details></> : tab === 'sharing' ? <Sharing key={`${event.id}:${event.sharing_revision || 0}`} {...props} message={sharingNotice?.eventId===event.id?sharingNotice.message:''} setMessage={message=>setSharingNotice({eventId:event.id,message})} /> : <>
       {!overview&&<p role="status">Loading scouting progress…</p>}
       {overview&&<CoverageBoard key={event.id} teams={overview.team_coverage||[]} event={event} name={name} busy={busy} error={error} onDismiss={dismiss} onDismissTeam={dismissTeam} onAssignments={number=>{setSelectedTeam(number);setTab('assignments');}} onRefresh={load}/>}
       <details className="a-disclosure a-admin-support"><summary>More progress details</summary><div className="a-stack">

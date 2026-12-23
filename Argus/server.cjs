@@ -188,7 +188,7 @@ app.post('/api/auth/join-team',(req,res)=>{
   if(!team||typeof password!=='string'||!equal(password.trim().toUpperCase(),team.password))return fail(res,403,'Invalid team number or join password');
   let mem=membership(db,req.user.id,team.id);
   if(!mem){const freshUser=rows(db,'users').find(user=>user.id===req.user.id);mem={id:crypto.randomUUID(),team_id:team.id,user_id:req.user.id,username:req.user.username,role:'member',onboarding_eligible:freshUser?.onboarding_pending===true&&!rows(db,'memberships').some(row=>row.user_id===req.user.id)};if(freshUser?.onboarding_pending===true)freshUser.onboarding_pending=false;db.memberships=[...rows(db,'memberships'),mem];writeDB(db);}
-  const {password:secret,...safe}=team;res.json({team:safe,mem});
+  res.json({team:publicTeam(db,team,req.user.id),mem});
 });
 app.post(['/api/auth/archive-team','/api/auth/restore-team'],(req,res)=>{
   const {team_id}=req.body||{},db=readDB();
