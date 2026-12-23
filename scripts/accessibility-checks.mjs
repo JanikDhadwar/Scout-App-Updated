@@ -14,6 +14,8 @@ const artifacts = process.env.QA_ARTIFACT_DIR || fs.mkdtempSync(path.join(os.tmp
 fs.mkdirSync(artifacts, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge', headless: true, ...(process.env.EDGE_EXECUTABLE ? { executablePath: process.env.EDGE_EXECUTABLE } : {}) });
 const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, serviceWorkers: 'allow' });
+// QA_THEME (for example light:green) audits a saved theme; the default is the standard look.
+if (process.env.QA_THEME) await context.addInitScript(theme => localStorage.setItem('argus:theme', theme), process.env.QA_THEME);
 const page = await context.newPage(); page.setDefaultTimeout(15000);
 const results = [], errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -29,7 +31,7 @@ async function audit(name, width) {
   const entry = { name, width, url: page.url(), genericNameFailures, missingControlledIds, violations: result.violations.map(rule => ({ id: rule.id, impact: rule.impact, description: rule.description, help: rule.help, helpUrl: rule.helpUrl, nodes: rule.nodes.map(node => ({ target: node.target, html: node.html, failureSummary: node.failureSummary })) })), incomplete: result.incomplete.map(rule => ({ id: rule.id, nodes: rule.nodes.map(node => ({ target: node.target, failureSummary: node.failureSummary })) })), passes: result.passes.map(rule => rule.id) };
   results.push(entry);
   await page.screenshot({ path: path.join(artifacts, `${name}-${width}.png`), fullPage: true });
-  fs.writeFileSync(path.join(artifacts, 'accessibility-results.json'), JSON.stringify({ checked_at: new Date().toISOString(), appVersion, browser: await browser.version(), axe: result.testEngine, tags, results, pageErrors: errors, limitations: 'Automated rules only; incomplete checks and manual keyboard, screen-reader, zoom, touch, and physical-device checks require separate review.' }, null, 2));
+  fs.writeFileSync(path.join(artifacts, 'accessibility-results.json'), JSON.stringify({ checked_at: new Date().toISOString(), appVersion, theme: process.env.QA_THEME || 'dark:red', browser: await browser.version(), axe: result.testEngine, tags, results, pageErrors: errors, limitations: 'Automated rules only; incomplete checks and manual keyboard, screen-reader, zoom, touch, and physical-device checks require separate review.' }, null, 2));
   console.log(JSON.stringify({ name, width, genericNameFailures: genericNameFailures.length, missingControlledIds: missingControlledIds.length, violations: entry.violations.map(rule => ({ id: rule.id, nodes: rule.nodes.length })), incomplete: entry.incomplete.map(rule => rule.id) }));
 }
 async function route(destination, ready) {

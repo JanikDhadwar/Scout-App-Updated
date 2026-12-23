@@ -2,7 +2,7 @@
 .a-compact-details{min-width:0}
 .a-compact-details>summary{display:none}
 .a-more-dialog{padding:0;width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - 32px);border:1px solid var(--a-border);border-radius:10px;background:var(--a-surface);color:var(--a-text)}
-.a-more-dialog::backdrop{background:#0009}
+.a-more-dialog::backdrop{background:var(--a-scrim)}
 .a-more-content{padding:16px}
 .a-more-content>header{justify-content:space-between;margin-bottom:16px}
 .a-more-content h2{margin:0;font-size:20px}
@@ -13,7 +13,7 @@
 .a-more-content nav>section:first-child h3{margin-top:0}
 .a-more-content a{gap:10px;font-size:14px}
 .a-more-content a svg{flex-shrink:0;color:var(--a-muted)}
-.a-more-content a[aria-current=page]{background:#40232d;color:#ffd1d6}
+.a-more-content a[aria-current=page]{background:var(--a-tint);color:var(--a-on-tint)}
 .a-phone-section{min-width:0}
 .a-phone-section>summary{display:none}
 .a-more-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -32,7 +32,7 @@
  .a-dashboard-heading h1{font-size:23px;line-height:1.2}
  .a-dashboard-heading .a-primary{width:auto;min-height:44px}
  .a-wide-only{display:none!important}
- .a-mobile-nav button.is-current{color:#ffd1d6;background:#40232d;border-radius:6px}
+ .a-mobile-nav button.is-current{color:var(--a-on-tint);background:var(--a-tint);border-radius:6px}
  .a-dashboard-heading p,.a-page-heading>p.a-muted,.a-scout-heading p{display:none}
  .a-main>.a-panel.a-disclosure{padding-block:0;margin-bottom:12px}
  .a-setup-guide{margin:16px 0 0;padding-block:0}

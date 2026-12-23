@@ -43,7 +43,9 @@ const tsNow  = () => new Date().toISOString();
 const fmtTs  = ts => { const d=new Date(ts); const diff=Date.now()-d; if(diff<60000)return"just now"; if(diff<3600000)return`${Math.floor(diff/60000)}m ago`; if(diff<86400000)return`${Math.floor(diff/3600000)}h ago`; return d.toLocaleDateString(); };
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
-const C = { bg0:"#0b1018", bg1:"#151d29", bg2:"#1c2736", border:"#34445b", accent:"#ffb3bb", orange:"#e9b777", green:"#82c99a", red:"#fb7b80", muted:"#a7b5c8", text:"#f2f5fa", dim:"#c5cad3", purple:"#b7a3d5" };
+// Colors come from the active theme in argus/themes.css.
+const C = { bg0:"var(--a-bg)", bg1:"var(--a-surface)", bg2:"var(--a-raised)", border:"var(--a-grid)", accent:"var(--a-accent)", orange:"var(--a-amber)", green:"var(--a-good)", red:"var(--a-danger)", muted:"var(--a-muted)", text:"var(--a-text)", dim:"var(--a-dim)", purple:"var(--a-violet)" };
+const fade = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
 const MO = "'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif";
 
 const sx = {
@@ -56,18 +58,18 @@ const sx = {
   card:   { background:C.bg1, border:`1px solid ${C.border}`, borderRadius:6, padding:"clamp(18px, 2vw, 24px)", marginBottom:16 },
   ct:     { fontSize:15, fontWeight:650, color:C.text, marginBottom:16 },
   inp:    { background:C.bg0, border:`1px solid ${C.border}`, color:C.text, padding:"12px 14px", borderRadius:8, width:"100%", fontFamily:MO, fontSize:14, boxSizing:"border-box", outline:"none", marginBottom:10 },
-  btn:    (c=C.accent) => ({ background:c===C.accent?"#c53645":"transparent", border:`1px solid ${c===C.accent?"#ed8792":c}`, color:c===C.accent?"#ffffff":c, padding:"12px 18px", borderRadius:5, cursor:"pointer", fontFamily:MO, fontSize:14, fontWeight:600, width:"100%", minHeight:46 }),
-  sm:     (c=C.accent) => ({ background:c===C.accent?C.bg2:"transparent", border:`1px solid ${c===C.accent?C.border:c+'66'}`, color:c===C.accent?C.text:c, padding:"9px 13px", borderRadius:8, cursor:"pointer", fontFamily:MO, fontSize:13, fontWeight:550, minHeight:44 }),
+  btn:    (c=C.accent) => ({ background:c===C.accent?"var(--a-primary)":"transparent", border:`1px solid ${c===C.accent?"var(--a-primary-line)":c}`, color:c===C.accent?"var(--a-on-primary)":c, padding:"12px 18px", borderRadius:5, cursor:"pointer", fontFamily:MO, fontSize:14, fontWeight:600, width:"100%", minHeight:46 }),
+  sm:     (c=C.accent) => ({ background:c===C.accent?C.bg2:"transparent", border:`1px solid ${c===C.accent?C.border:fade(c,40)}`, color:c===C.accent?C.text:c, padding:"9px 13px", borderRadius:8, cursor:"pointer", fontFamily:MO, fontSize:13, fontWeight:550, minHeight:44 }),
   lbl:    { fontSize:13, fontWeight:550, color:C.dim, marginBottom:8, display:"block" },
   err:    { color:C.red, fontSize:12, marginBottom:8 },
   ok:     { color:C.green, fontSize:12, marginBottom:8 },
-  tag:    (c) => ({ background:c+"22", border:`1px solid ${c}44`, color:c, padding:"3px 8px", borderRadius:4, fontSize:12, display:"inline-block" }),
-  nb:     (on) => ({ background:on?C.bg2:"transparent", border:on?`1px solid #484d58`:"1px solid transparent", color:on?C.text:C.muted, padding:"10px 14px", minHeight:44, borderRadius:6, cursor:"pointer", fontFamily:MO, fontSize:13 }),
+  tag:    (c) => ({ background:fade(c,13), border:`1px solid ${fade(c,27)}`, color:c, padding:"3px 8px", borderRadius:4, fontSize:12, display:"inline-block" }),
+  nb:     (on) => ({ background:on?C.bg2:"transparent", border:on?`1px solid var(--a-line-strong)`:"1px solid transparent", color:on?C.text:C.muted, padding:"10px 14px", minHeight:44, borderRadius:6, cursor:"pointer", fontFamily:MO, fontSize:13 }),
   hr:     { borderTop:`1px solid ${C.border}`, margin:"12px 0" },
   sc:     { background:C.bg0, border:`1px solid ${C.border}`, borderRadius:8, padding:"14px 12px", textAlign:"center" },
-  ob:     (c) => ({ background:c+"18", borderBottom:`1px solid ${c}`, color:c, padding:"6px 20px", fontSize:11, letterSpacing:2, textAlign:"center", textTransform:"uppercase" }),
+  ob:     (c) => ({ background:fade(c,9), borderBottom:`1px solid ${c}`, color:c, padding:"6px 20px", fontSize:11, letterSpacing:2, textAlign:"center", textTransform:"uppercase" }),
   row:    { display:"flex", alignItems:"center", gap:10, padding:"12px 0", borderBottom:`1px solid ${C.border}` },
-  avatar: (c=C.accent) => ({ width:38, height:38, borderRadius:"50%", background:C.bg2, border:`1px solid ${c}44`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:c, flexShrink:0 }),
+  avatar: (c=C.accent) => ({ width:38, height:38, borderRadius:"50%", background:C.bg2, border:`1px solid ${fade(c,27)}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:700, color:c, flexShrink:0 }),
 };
 const RC = { owner:C.orange, admin:C.accent, member:C.muted };
 
@@ -857,20 +859,20 @@ function QInput({ q, value, onChange }) {
         <div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}>
           <span style={{fontSize:11,fontWeight:700,color:isComp?C.green:C.accent}}>{isComp?"✅":""} {m.comp_level?.toUpperCase()} {m.match_number}</span>
           {predTime&&!isComp&&<span style={{fontSize:11,color:C.muted}}>{predTime}</span>}
-          {onBlue&&<span style={{...sx.tag("#3b82f6"),fontSize:9}}>🔵 YOUR ALLIANCE</span>}
-          {onRed&&<span style={{...sx.tag("#ef4444"),fontSize:9}}>🔴 YOUR ALLIANCE</span>}
+          {onBlue&&<span style={{...sx.tag("var(--a-blue)"),fontSize:9}}>🔵 YOUR ALLIANCE</span>}
+          {onRed&&<span style={{...sx.tag("var(--a-red)"),fontSize:9}}>🔴 YOUR ALLIANCE</span>}
         </div>
         <div style={{display:"flex",gap:6,justifyContent:"center"}}>
-          <div style={{flex:1,background:onBlue?"#1e40af55":(blueWon?"#1e3a8a33":"#1e40af22"),border:`2px solid ${onBlue?"#3b82f6":"#3b82f633"}`,borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
-            <div style={{fontSize:9,color:"#60a5fa",letterSpacing:2,marginBottom:2}}>BLUE{blueWon?" 🏆":""}</div>
-            {blue?.map(n=><div key={n} style={{fontSize:11,fontWeight:n===highlightNum?700:400,color:n===highlightNum?"#93c5fd":C.text}}>#{n}</div>)}
-            {isComp&&blueScore!=null&&blueScore>=0&&<div style={{fontSize:16,fontWeight:700,color:"#60a5fa"}}>{blueScore}</div>}
+          <div style={{flex:1,background:onBlue||blueWon?"var(--a-blue-bg)":"var(--a-blue-soft)",border:`2px solid ${onBlue?"var(--a-blue)":"var(--a-blue-soft-line)"}`,borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
+            <div style={{fontSize:9,color:"var(--a-blue)",letterSpacing:2,marginBottom:2}}>BLUE{blueWon?" 🏆":""}</div>
+            {blue?.map(n=><div key={n} style={{fontSize:11,fontWeight:n===highlightNum?700:400,color:n===highlightNum?"var(--a-blue-fg)":C.text}}>#{n}</div>)}
+            {isComp&&blueScore!=null&&blueScore>=0&&<div style={{fontSize:16,fontWeight:700,color:"var(--a-blue)"}}>{blueScore}</div>}
           </div>
           <div style={{display:"flex",alignItems:"center",color:C.muted,fontWeight:700}}>VS</div>
-          <div style={{flex:1,background:onRed?"#7f1d1d55":(redWon?"#7f1d1d44":"#7f1d1d22"),border:`2px solid ${onRed?"#ef4444":"#ef444433"}`,borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
-            <div style={{fontSize:9,color:"#f87171",letterSpacing:2,marginBottom:2}}>RED{redWon?" 🏆":""}</div>
-            {red?.map(n=><div key={n} style={{fontSize:11,fontWeight:n===highlightNum?700:400,color:n===highlightNum?"#fca5a5":C.text}}>#{n}</div>)}
-            {isComp&&redScore!=null&&redScore>=0&&<div style={{fontSize:16,fontWeight:700,color:"#f87171"}}>{redScore}</div>}
+          <div style={{flex:1,background:onRed||redWon?"var(--a-red-bg)":"var(--a-red-soft)",border:`2px solid ${onRed?"var(--a-red)":"var(--a-red-soft-line)"}`,borderRadius:6,padding:"6px 8px",textAlign:"center"}}>
+            <div style={{fontSize:9,color:"var(--a-red)",letterSpacing:2,marginBottom:2}}>RED{redWon?" 🏆":""}</div>
+            {red?.map(n=><div key={n} style={{fontSize:11,fontWeight:n===highlightNum?700:400,color:n===highlightNum?"var(--a-red-fg)":C.text}}>#{n}</div>)}
+            {isComp&&redScore!=null&&redScore>=0&&<div style={{fontSize:16,fontWeight:700,color:"var(--a-red)"}}>{redScore}</div>}
           </div>
         </div>
       </div>
@@ -879,7 +881,7 @@ function QInput({ q, value, onChange }) {
 
   function RankingCard({ ranking, color=C.orange }) {
     return (
-      <div style={{...sx.card,borderColor:color+"66"}}>
+      <div style={{...sx.card,borderColor:fade(color,40)}}>
         <div style={sx.ct}>🏅 Event Ranking</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,textAlign:"center"}}>
           <div style={sx.sc}>
@@ -1097,7 +1099,7 @@ function MyTeamTab({ team, eventKey }) {
           {/* helpers extracted so both layouts can reuse them */}
           {(()=>{
             const teamCard = team.frc_team_number?(
-              <div style={{...sx.card,borderColor:C.accent+"44",marginBottom:4}}>
+              <div style={{...sx.card,borderColor:fade(C.accent,27),marginBottom:4}}>
                 <div style={{fontSize:10,color:C.muted,letterSpacing:3,marginBottom:2}}>YOUR FRC TEAM</div>
                 <div style={{fontSize:26,fontWeight:700,color:C.accent}}>#{team.frc_team_number}</div>
                 {teamInfo&&<div style={{fontSize:13,color:C.dim,marginTop:2}}>{teamInfo.nickname}</div>}
@@ -1202,7 +1204,7 @@ function MyTeamTab({ team, eventKey }) {
                       // Build embed from manual URL if set
                       if(manual){
                         const label = manual.type==="youtube"?"📺 LIVE STREAM — YOUTUBE (MANUAL)":"📺 LIVE STREAM — TWITCH (MANUAL)";
-                        const labelColor = manual.type==="youtube"?C.green:"#9147ff";
+                        const labelColor = manual.type==="youtube"?C.green:C.purple;
                         return(
                           <div style={{marginBottom:10}}>
                             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6}}>
@@ -1241,7 +1243,7 @@ function MyTeamTab({ team, eventKey }) {
                       if(tbaChosen.type==="twitch"){
                         return(
                           <div style={{marginBottom:10}}>
-                            <div style={{fontSize:10,color:"#9147ff",letterSpacing:2,marginBottom:6}}>📺 LIVE STREAM — TWITCH</div>
+                            <div style={{fontSize:10,color:C.purple,letterSpacing:2,marginBottom:6}}>📺 LIVE STREAM — TWITCH</div>
                             <div style={{position:"relative",paddingBottom:"56.25%",height:0,overflow:"hidden",borderRadius:8,border:`1px solid ${C.border}`}}>
                               <iframe src={`https://player.twitch.tv/?channel=${tbaChosen.channel}&parent=${window.location.hostname}&autoplay=false`} style={{position:"absolute",top:0,left:0,width:"100%",height:"100%",border:"none"}} allowFullScreen title="FRC Event Stream"/>
                             </div>
@@ -1257,19 +1259,19 @@ function MyTeamTab({ team, eventKey }) {
                           <div style={{background:C.bg0,border:`1px solid ${C.border}`,borderRadius:8,padding:"10px 14px",marginBottom:10,fontSize:12,lineHeight:1.6}} children={String(liveData.status.overall_status_str).replace(/<[^>]*>/g, "")}/>
                         )}
                         {liveData.status?.playoff&&liveData.status.playoff.status!=="not_picked"&&(
-                          <div style={{background:C.orange+"18",border:`1px solid ${C.orange}44`,borderRadius:8,padding:"8px 12px",marginBottom:10}}>
+                          <div style={{background:fade(C.orange,9),border:`1px solid ${fade(C.orange,27)}`,borderRadius:8,padding:"8px 12px",marginBottom:10}}>
                             <div style={{fontSize:10,color:C.orange,letterSpacing:2,marginBottom:4}}>PLAYOFFS</div>
                             <div style={{fontSize:12,color:C.text}}>{liveData.status.playoff.level?.toUpperCase()} — {liveData.status.playoff.current_level_record?.wins??"-"}-{liveData.status.playoff.current_level_record?.losses??"-"}{liveData.status.playoff.status==="won"&&" 🏆"}{liveData.status.playoff.status==="eliminated"&&" ❌"}</div>
                           </div>
                         )}
                         {liveData.nextMatch&&(
-                          <div style={{background:"#0f2a1a",border:`1px solid ${C.green}44`,borderRadius:8,padding:"10px 12px",marginBottom:10}}>
+                          <div style={{background:"var(--a-good-bg)",border:`1px solid ${fade(C.green,27)}`,borderRadius:8,padding:"10px 12px",marginBottom:10}}>
                             <div style={{fontSize:10,color:C.green,letterSpacing:2,marginBottom:6}}>⏭ NEXT MATCH</div>
                             <MatchCard m={liveData.nextMatch} highlightTeam={team.frc_team_number}/>
                           </div>
                         )}
                         {liveData.lastPlayed&&(
-                          <div style={{background:"#0a0a1a",border:`1px solid ${C.accent}33`,borderRadius:8,padding:"10px 12px",marginBottom:10}}>
+                          <div style={{background:C.bg0,border:`1px solid ${fade(C.accent,20)}`,borderRadius:8,padding:"10px 12px",marginBottom:10}}>
                             <div style={{fontSize:10,color:C.accent,letterSpacing:2,marginBottom:6}}>🕐 LAST PLAYED AT EVENT</div>
                             <MatchCard m={liveData.lastPlayed} highlightTeam={team.frc_team_number}/>
                           </div>
@@ -1350,7 +1352,7 @@ function MyTeamTab({ team, eventKey }) {
                       </div>
  {/* Last played match */}
                       {liveData?.lastPlayed&&(
-                        <div style={{...sx.card,marginTop:8,borderColor:C.accent+"33"}}>
+                        <div style={{...sx.card,marginTop:8,borderColor:fade(C.accent,20)}}>
                           <div style={{fontSize:10,color:C.accent,letterSpacing:2,marginBottom:6}}>🕐 LAST PLAYED AT EVENT</div>
                           <MatchCard m={liveData.lastPlayed} highlightTeam={team.frc_team_number}/>
                         </div>
@@ -1361,7 +1363,7 @@ function MyTeamTab({ team, eventKey }) {
                       )}
                       {/* Playoff status */}
                       {liveData?.status?.playoff&&liveData.status.playoff.status!=="not_picked"&&(
-                        <div style={{...sx.card,marginTop:8,borderColor:C.orange+"44"}}>
+                        <div style={{...sx.card,marginTop:8,borderColor:fade(C.orange,27)}}>
                           <div style={{fontSize:10,color:C.orange,letterSpacing:2,marginBottom:4}}>PLAYOFFS</div>
                           <div style={{fontSize:12,color:C.text}}>
                             {liveData.status.playoff.level?.toUpperCase()} — {liveData.status.playoff.current_level_record?.wins??"-"}-{liveData.status.playoff.current_level_record?.losses??"-"}
@@ -1386,7 +1388,7 @@ function MyTeamTab({ team, eventKey }) {
                         </div>
                       )}
                       {liveData?.nextMatch&&(
-                        <div style={{...sx.card,padding:"10px 10px",marginBottom:8,borderColor:C.green+"44"}}>
+                        <div style={{...sx.card,padding:"10px 10px",marginBottom:8,borderColor:fade(C.green,27)}}>
                           <div style={{fontSize:9,color:C.green,letterSpacing:2,marginBottom:6}}>⏭ NEXT</div>
                           <MatchCard m={liveData.nextMatch} highlightTeam={team.frc_team_number}/>
                         </div>
@@ -1431,7 +1433,7 @@ function MyTeamTab({ team, eventKey }) {
           </div>
 
           {searchInfo&&(
-            <div style={{...sx.card,borderColor:C.purple+"44"}}>
+            <div style={{...sx.card,borderColor:fade(C.purple,27)}}>
               <div style={{fontSize:10,color:C.muted,letterSpacing:3,marginBottom:2}}>TEAM</div>
               <div style={{fontSize:26,fontWeight:700,color:C.purple}}>#{searchInfo.team_number}</div>
               <div style={{fontSize:14,color:C.text,marginTop:2}}>{searchInfo.nickname}</div>
@@ -1524,8 +1526,8 @@ function ManageTab({ team, user, onTeamUpdate, onRoleChange }) {
   return (
     <div>
       <div className="page-heading section-heading"><div><h1 className="page-title">Team settings</h1><p className="page-subtitle">Manage your team, members, and scouting preferences.</p></div></div>
-      {msg&&<div style={{...sx.card,color:C.green,fontSize:13,borderColor:C.green+"44",padding:12}}>{msg}</div>}
-      {err&&<div style={{...sx.card,color:C.red,fontSize:13,borderColor:C.red+"44",padding:12}}>{err}</div>}
+      {msg&&<div style={{...sx.card,color:C.green,fontSize:13,borderColor:fade(C.green,27),padding:12}}>{msg}</div>}
+      {err&&<div style={{...sx.card,color:C.red,fontSize:13,borderColor:fade(C.red,27),padding:12}}>{err}</div>}
 
       <div style={sx.card}>
         <div style={sx.ct}>Team info</div>

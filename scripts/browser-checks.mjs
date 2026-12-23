@@ -144,6 +144,21 @@ try {
   await page.getByRole('button',{name:'More',exact:true}).click();await page.setViewportSize({width:1280,height:1000});await more.waitFor({state:'hidden'});
   await route('/dashboard');assert.ok(await page.locator('.a-scoreboard').isVisible());
  });
+ await check('themes apply at once, survive reload and sign-in screens, follow the device and fit every width',async()=>{
+  const shown=()=>page.evaluate(()=>[document.documentElement.dataset.theme,document.documentElement.dataset.accent,getComputedStyle(document.body).backgroundColor,document.querySelector('meta[name="theme-color"]').content]);
+  const pick=name=>page.getByRole('radio',{name,exact:true}).check();
+  await page.setViewportSize({width:1440,height:1000});await route('/settings');
+  assert.deepEqual(await shown(),['dark','red','rgb(11, 16, 24)','#0b1018']);
+  await pick('Light');await pick('Green');
+  assert.deepEqual(await shown(),['light','green','rgb(243, 245, 249)','#f3f5f9']);
+  await page.reload({waitUntil:'networkidle'});await page.getByRole('radio',{name:'Light',exact:true}).waitFor();
+  assert.ok(await page.getByRole('radio',{name:'Light',exact:true}).isChecked());assert.ok(await page.getByRole('radio',{name:'Green',exact:true}).isChecked());
+  for(const width of widths){await page.setViewportSize({width,height:1000});if(width<=620&&await page.locator('.a-phone-section:not([open])',{hasText:'Theme'}).count())await page.getByText('Theme',{exact:true}).first().click();await page.getByRole('radio',{name:'Light',exact:true}).waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.screenshot({path:path.join(artifacts,`theme-settings-${width}.png`),fullPage:true});}
+  await page.setViewportSize({width:1440,height:1000});
+  const guest=await browser.newContext({colorScheme:'light'});try{const guestPage=await guest.newPage();diagnostics(guestPage);await guestPage.addInitScript(()=>localStorage.setItem('argus:theme','device:purple'));await guestPage.goto(`${baseURL}/#/login`,{waitUntil:'networkidle'});const seen=()=>guestPage.evaluate(()=>`${document.documentElement.dataset.theme}:${document.documentElement.dataset.accent}`);assert.equal(await seen(),'light:purple');await guestPage.emulateMedia({colorScheme:'dark'});await guestPage.waitForFunction(()=>document.documentElement.dataset.theme==='dark');assert.equal(await seen(),'dark:purple');}finally{await guest.close();}
+  await pick('Black');assert.equal((await shown())[2],'rgb(0, 0, 0)');
+  await pick('Dark');await pick('Red');assert.deepEqual(await shown(),['dark','red','rgb(11, 16, 24)','#0b1018']);
+ });
  await check('sidebar preference and keyboard search',async()=>{
   await page.setViewportSize({width:1280,height:700});await page.getByRole('button',{name:'Hide menu',exact:true}).click();await page.reload({waitUntil:'networkidle'});assert.ok(await page.locator('.a-sidebar').isHidden());await page.getByRole('button',{name:'Show menu',exact:true}).click();
   await page.keyboard.press('Control+k');const dialog=page.getByRole('dialog');await dialog.getByRole('combobox').fill('254');await dialog.getByRole('option').first().waitFor();await page.keyboard.press('Enter');await dialog.waitFor({state:'hidden'});
