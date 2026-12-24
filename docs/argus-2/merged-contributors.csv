@@ -1,2 +1,3 @@
-UTC date,Distinct merged contributors,Merged human-authored PRs,Source
+UTC date,Outside contributors (last 12 months),Their merged PRs (last 12 months),Source
 2026-12-06,0,0,https://github.com/JanikDhadwar/Scout-App-Updated/pulls?q=is%3Apr+is%3Amerged
+2026-12-23,0,0,https://github.com/JanikDhadwar/Scout-App-Updated/pulls?q=is%3Apr+is%3Amerged

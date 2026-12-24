@@ -28,6 +28,10 @@ Edit the [starter forms and scoring rates](Argus/config/season.json), rebuild, t
 
 Start with the [instructions](instructions/contents.md), [first-event and device guide](docs/argus-2/device-support-and-field-guide.md), and [public release checklist](docs/argus-2/public-release-checklist.md). Public availability for every team/device is subject to the checklist's verified support, privacy, capacity and operational gates; an existing deployment is not evidence that all gates are cleared.
 
+## Help build Argus
+
+Argus is open to every FRC team. You can translate a guide, write a field example or fix a bug, and guide changes need nothing installed. Pick a [good first issue](https://github.com/JanikDhadwar/Scout-App-Updated/labels/good%20first%20issue) and follow the [contribution guide](CONTRIBUTING.md).
+
 ## What it is
 
 A web app for FIRST Robotics Competition scouting — collecting match and pit data on other teams so the drive team can make informed strategy and alliance-selection calls.

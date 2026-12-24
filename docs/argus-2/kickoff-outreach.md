@@ -26,4 +26,4 @@ Invite teammates through their confirmed GitHub accounts. A scout who speaks Fre
 
 ## Count contributors
 
-Run `node scripts/track-contributors.mjs` with an authenticated GitHub CLI. Open [merged-contributors.csv](merged-contributors.csv) in a spreadsheet. Each UTC date records the cumulative number of distinct human GitHub account IDs that authored merged PRs. Repeat merges count once per person. Direct pushes, bot accounts and unmerged PRs do not contribute.
+Run `node scripts/track-contributors.mjs` with an authenticated GitHub CLI. Open [merged-contributors.csv](merged-contributors.csv) in a spreadsheet. Each UTC date records how many different people, not counting the repository owner, had a pull request merged in the previous 12 months. Repeat merges count once per person. Direct pushes, bot accounts and unmerged PRs do not count.
