@@ -14,7 +14,7 @@ You can do this in the browser, with nothing installed.
 2. Make the change and try the steps you wrote in the [live app](https://6390scout.app), using practice data.
 3. Press **Propose changes**, then **Create pull request**. Include the issue number.
 
-You don't need to change the version number or run the tests.
+You don't need to change the version number or run the tests. The app's offline help picks up guide changes when it is built. Put a translation in a folder named after the language, such as `instructions/fr/`, and link it from the original.
 
 ## Change the app
 
